@@ -1,0 +1,45 @@
+.note[data-theme="washi"] {
+  --ink: var(--c-ink);
+
+  position: relative;
+  background: var(--c-body);
+  color: var(--ink);
+  border-radius: 3px;
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.16),
+    0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.note[data-theme="washi"]::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 92px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.82;
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--c-bar) 78%, #ffffff 22%) 0px,
+    color-mix(in srgb, var(--c-bar) 78%, #ffffff 22%) 5px,
+    color-mix(in srgb, var(--c-ink) 18%, var(--c-bar)) 5px,
+    color-mix(in srgb, var(--c-ink) 18%, var(--c-bar)) 10px
+  );
+  clip-path: polygon(
+    0% 10%, 3% 0%, 6% 14%, 97% 6%, 100% 22%, 98% 88%, 95% 100%, 4% 92%, 0% 82%
+  );
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.note[data-theme="washi"] .bar {
+  background: color-mix(in srgb, var(--c-bar) 55%, transparent);
+  padding-top: 4px;
+}
+
+.note[data-theme="washi"] .body {
+  padding: 10px 14px 14px;
+  color: var(--ink);
+}

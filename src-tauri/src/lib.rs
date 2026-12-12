@@ -93,6 +93,8 @@ fn open_note_window(app: &AppHandle, id: &str) -> tauri::Result<()> {
         .min_inner_size(200.0, 150.0)
         .position(120.0 + 28.0 * n, 120.0 + 28.0 *n)
         .decorations(false)
+        .transparent(true)
+        .shadow(false)
         .always_on_top(false)
         .build()?;
     Ok(())

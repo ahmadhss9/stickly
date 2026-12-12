@@ -3,10 +3,19 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
+  background: transparent;
 }
 
 .stage {
+  box-sizing: border-box;
   height: 100vh;
+  padding: 8px;
+  background: transparent;
+}
+
+.stage[data-transparent="true"] {
+  position: relative;
+  padding: 16px 12px 14px;
 }
 
 .note {
@@ -23,6 +32,9 @@ body {
   background: var(--body);
   color: var(--ink);
   font-family: "Segoe UI", sans-serif;
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.14),
+    0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .note > .bar {
@@ -64,6 +76,7 @@ body {
 .note.mini {
   width: 208px;
   height: 208px;
+  overflow: hidden;
   transform: scale(0.25);
   transform-origin: 0 0;
   pointer-events: none;

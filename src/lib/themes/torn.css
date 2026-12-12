@@ -1,0 +1,35 @@
+.stage[data-transparent="true"]:has(.note[data-theme="torn"]) {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.2));
+}
+
+.note[data-theme="torn"] {
+  --ink: var(--c-ink);
+
+  background: linear-gradient(
+    180deg,
+    var(--c-body) 0%,
+    color-mix(in srgb, var(--c-body) 94%, var(--c-ink) 6%) 100%
+  );
+  color: var(--ink);
+  border-radius: 3px 3px 0 0;
+  clip-path: polygon(
+    0% 0%, 100% 0%,
+    100% calc(100% - 7px),
+    96% 100%, 92% calc(100% - 6px), 87% calc(100% - 1px),
+    82% calc(100% - 7px), 77% calc(100% - 2px), 72% calc(100% - 6px),
+    66% 100%, 61% calc(100% - 7px), 55% calc(100% - 1px),
+    49% calc(100% - 6px), 44% calc(100% - 2px), 38% calc(100% - 7px),
+    33% 100%, 27% calc(100% - 6px), 21% calc(100% - 1px),
+    15% calc(100% - 7px), 10% calc(100% - 2px), 5% calc(100% - 6px),
+    0% calc(100% - 2px)
+  );
+}
+
+.note[data-theme="torn"] .bar {
+  background: var(--c-bar);
+}
+
+.note[data-theme="torn"] .body {
+  padding: 10px 14px 18px;
+  color: var(--ink);
+}

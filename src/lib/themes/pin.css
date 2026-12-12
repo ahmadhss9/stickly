@@ -1,0 +1,59 @@
+.note[data-theme="pin"] {
+  --ink: var(--c-ink);
+
+  position: relative;
+  background: var(--c-body);
+  color: var(--ink);
+  border-radius: 2px;
+  transform: rotate(-0.8deg);
+  box-shadow:
+    2px 8px 18px rgba(0, 0, 0, 0.22),
+    0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+.note[data-theme="pin"]::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateX(-30%);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.26);
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.note[data-theme="pin"]::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #ff9b93 0%,
+    #e0483e 45%,
+    #9e221b 100%
+  );
+  box-shadow:
+    inset 0 -2px 3px rgba(0, 0, 0, 0.3),
+    0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.note[data-theme="pin"] .bar {
+  background: var(--c-bar);
+  padding-top: 2px;
+}
+
+.note[data-theme="pin"] .body {
+  padding: 10px 14px 14px;
+  color: var(--ink);
+}

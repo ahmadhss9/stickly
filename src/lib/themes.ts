@@ -11,6 +11,9 @@ export const THEMES = {
   legal: { label: "Legal Pad", transparent: false },
   terminal: { label: "Terminal", transparent: false },
   watercolor: { label: "Watercolor", transparent: false },
+  washi: { label: "Washi Tape", transparent: true },
+  pin: { label: "Corkboard Pin", transparent: true },
+  torn: { label: "Torn Paper", transparent: true },
 } as const satisfies Record<string, ThemeSpec>;
 
 export type ThemeName = keyof typeof THEMES;

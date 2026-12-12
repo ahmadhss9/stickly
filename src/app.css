@@ -6,6 +6,14 @@
 @import "./lib/themes/legal.css";
 @import "./lib/themes/terminal.css";
 @import "./lib/themes/watercolor.css";
+@import "./lib/themes/washi.css";
+@import "./lib/themes/pin.css";
+@import "./lib/themes/torn.css";
+
+html,
+body {
+  background: transparent;
+}
 
 @theme inline {
   --color-note: var(--body);
