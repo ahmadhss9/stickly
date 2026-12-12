@@ -14,6 +14,7 @@ use tauri_plugin_window_state::{Builder as WindowStateBuilder, StateFlags};
 struct Note{
     text: String,
     color: String,
+    theme: String,
 }
 
 impl Default for Note {
@@ -21,6 +22,7 @@ impl Default for Note {
         Note {
             text: String::new(),
             color: "yellow".into(),
+            theme: "classic".into(),
         }
     }
 }

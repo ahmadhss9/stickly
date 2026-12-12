@@ -1,0 +1,83 @@
+/* Shared note skeleton. Every theme builds on this.
+   Structure: .stage (inline --c-* vars) > .note[data-theme][data-tone] > .bar + .body
+   Always use child selectors (>) so themes don't leak into the picker's mini previews. */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.stage {
+  height: 100vh;
+}
+
+.note {
+  /* Themes may override these; --c-* always holds the raw palette. */
+  --body: var(--c-body);
+  --bar: var(--c-bar);
+  --ink: var(--c-ink);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  background: var(--body);
+  color: var(--ink);
+  font-family: "Segoe UI", sans-serif;
+}
+
+.note > .bar {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  height: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bar);
+}
+
+.note > .body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 10px;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+.note > .body::placeholder {
+  color: var(--ink);
+  opacity: 0.45;
+}
+
+/* Theme picker previews: a real note at 208px, shown at a quarter size. */
+.note.mini {
+  width: 208px;
+  height: 208px;
+  transform: scale(0.25);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+/* Theme and color switches crossfade the whole window. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: ease;
+}

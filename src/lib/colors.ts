@@ -39,5 +39,17 @@ const LEGACY: Record<string, ColorName> = {
 
 export function resolveColor(name: string): ColorName {
   const mapped = LEGACY[name] ?? name;
-  return mapped in COLORS ? (mapped as ColorName) : DEFAULT_COLOR;
+  return Object.hasOwn(COLORS, mapped) ? (mapped as ColorName) : DEFAULT_COLOR;
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** "dark" for palettes with a dark body, so themes can adapt their decoration. */
+export function tone(name: ColorName): "dark" | "light" {
+  return luminance(COLORS[name].body) < 0.2 ? "dark" : "light";
 }

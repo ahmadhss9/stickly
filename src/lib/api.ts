@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-export type Note = { text: string; color: string };
+export type Note = { text: string; color: string; theme: string };
 
 export const loadNote = (id: string) => invoke<Note>("load_note", { id });
 export const saveNote = (id: string, note: Note) => invoke<void>("save_note", { id, note });

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./lib/themes/base.css";
+@import "./lib/themes/classic.css";
 
 @theme inline {
   --color-note: var(--body);

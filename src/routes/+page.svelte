@@ -1,14 +1,19 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { getCurrentWindow } from "@tauri-apps/api/window";
-  import { COLORS, DEFAULT_COLOR, resolveColor, type ColorName } from "$lib/colors";
+  import { COLORS, DEFAULT_COLOR, resolveColor, tone, type ColorName } from "$lib/colors";
+  import { DEFAULT_THEME, resolveTheme, type ThemeName } from "$lib/themes";
+  import { morph } from "$lib/morph";
   import ColorPicker from "$lib/ColorPicker.svelte";
+  import ThemePicker from "$lib/ThemePicker.svelte";
   import * as api from "$lib/api";
 
   const id = getCurrentWindow().label.replace(/^note-/, "");
+  const ref = id.slice(-4).toUpperCase();
 
   let text = $state("");
   let color = $state<ColorName>(DEFAULT_COLOR);
+  let theme = $state<ThemeName>(DEFAULT_THEME);
   let loaded = $state(false);
   let confirming = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -20,6 +25,7 @@
     const note = await api.loadNote(id);
     text = note.text;
     color = resolveColor(note.color);
+    theme = resolveTheme(note.theme);
     loaded = true;
   });
 
@@ -30,11 +36,16 @@
 
   async function save() {
     clearTimeout(timer);
-    await api.saveNote(id, { text, color });
+    await api.saveNote(id, { text, color, theme });
   }
 
   function pickColor(name: ColorName) {
-    color = resolveColor(name);
+    morph(() => (color = resolveColor(name)));
+    save();
+  }
+
+  function pickTheme(name: ThemeName) {
+    morph(() => (theme = resolveTheme(name)));
     save();
   }
 
@@ -57,7 +68,7 @@
       confirmTimer = setTimeout(() => (confirming = false), 3000);
       return;
     }
-    clearTimeout(timer); 
+    clearTimeout(timer);
     clearTimeout(confirmTimer);
     await api.deleteNote(id);
     await getCurrentWindow().close();
@@ -65,63 +76,43 @@
 </script>
 
 <div
-  class="note"
-  style:--body={palette.body}
-  style:--bar={palette.bar}
-  style:--ink={palette.ink}
+  class="stage"
+  style:--c-body={palette.body}
+  style:--c-bar={palette.bar}
+  style:--c-ink={palette.ink}
 >
-  <div class="bar" data-tauri-drag-region>
-    <ColorPicker value={color} onpick={pickColor} />
-    <div class="controls">
-      <button class="ctrl" onclick={newNote} aria-label="New note">+</button>
-      <button
-        class="ctrl del"
-        class:confirm={confirming}
-        onclick={deleteNote}
-        aria-label="Delete note"
-      >
-        {confirming ? "Delete?" : "🗑"}
-      </button>
-      <button class="ctrl" onclick={minimize} aria-label="Minimize">–</button>
-      <button class="ctrl close" onclick={closeNote} aria-label="Close note">×</button>
+  <div class="note" data-theme={theme} data-tone={tone(color)} data-ref={ref}>
+    <div class="bar" data-tauri-drag-region>
+      <div class="relative flex items-center gap-1">
+        <ColorPicker value={color} onpick={pickColor} />
+        <ThemePicker value={theme} {color} onpick={pickTheme} />
+      </div>
+      <div class="controls">
+        <button class="ctrl" onclick={newNote} aria-label="New note">+</button>
+        <button
+          class="ctrl del"
+          class:confirm={confirming}
+          onclick={deleteNote}
+          aria-label="Delete note"
+        >
+          {confirming ? "Delete?" : "🗑"}
+        </button>
+        <button class="ctrl" onclick={minimize} aria-label="Minimize">–</button>
+        <button class="ctrl close" onclick={closeNote} aria-label="Close note">×</button>
+      </div>
     </div>
+    <textarea
+      class="body"
+      bind:value={text}
+      oninput={onInput}
+      disabled={!loaded}
+      placeholder="Write something…"
+      spellcheck="false"
+    ></textarea>
   </div>
-  <textarea
-    bind:value={text}
-    oninput={onInput}
-    disabled={!loaded}
-    placeholder="Write something…"
-    spellcheck="false"
-  ></textarea>
 </div>
 
 <style>
-  :global(html, body) {
-    margin: 0;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  .note {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    background: var(--body);
-    color: var(--ink);
-    font-family: "Segoe UI", sans-serif;
-    transition: background-color 220ms ease, color 220ms ease;
-  }
-
-  .bar {
-    flex: none;
-    height: 28px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--bar);
-    transition: background-color 220ms ease;
-  }
-
   .controls {
     display: flex;
   }
@@ -131,6 +122,7 @@
     height: 28px;
     border: none;
     background: transparent;
+    font-family: "Segoe UI", sans-serif;
     font-size: 18px;
     color: var(--ink);
     opacity: 0.75;
@@ -158,25 +150,5 @@
     background: #e0524a;
     color: white;
     opacity: 1;
-  }
-
-  textarea::placeholder {
-    color: var(--ink);
-    opacity: 0.45;
-  }
-
-  textarea {
-    flex: 1;
-    box-sizing: border-box;
-    width: 100%;
-    padding: 10px;
-    border: none;
-    outline: none;
-    resize: none;
-    background: transparent;
-    color: var(--ink);
-    font-family: inherit;
-    font-size: 15px;
-    line-height: 1.4;
   }
 </style>

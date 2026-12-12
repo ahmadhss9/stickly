@@ -1,0 +1,16 @@
+export type ThemeSpec = {
+  label: string;
+  /** Needs a transparent window (decoration outside the rectangle). */
+  transparent: boolean;
+};
+
+export const THEMES = {
+  classic: { label: "Classic", transparent: false },
+} as const satisfies Record<string, ThemeSpec>;
+
+export type ThemeName = keyof typeof THEMES;
+export const DEFAULT_THEME: ThemeName = "classic";
+
+export function resolveTheme(name: string | undefined): ThemeName {
+  return name && Object.hasOwn(THEMES, name) ? (name as ThemeName) : DEFAULT_THEME;
+}
