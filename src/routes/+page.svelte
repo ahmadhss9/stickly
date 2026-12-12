@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { COLORS, DEFAULT_COLOR, resolveColor, type ColorName } from "$lib/colors";
+  import ColorPicker from "$lib/ColorPicker.svelte";
   import * as api from "$lib/api";
 
   const id = getCurrentWindow().label.replace(/^note-/, "");
@@ -10,11 +11,10 @@
   let color = $state<ColorName>(DEFAULT_COLOR);
   let loaded = $state(false);
   let confirming = $state(false);
-  let paletteOpen = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
   let confirmTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const theme = $derived(COLORS[color]);
+  const palette = $derived(COLORS[color]);
 
   onMount(async () => {
     const note = await api.loadNote(id);
@@ -33,9 +33,8 @@
     await api.saveNote(id, { text, color });
   }
 
-  function pickColor(name: string) {
+  function pickColor(name: ColorName) {
     color = resolveColor(name);
-    paletteOpen = false;
     save();
   }
 
@@ -67,21 +66,12 @@
 
 <div
   class="note"
-  style:--body={COLORS[color].body}
-  style:--bar={COLORS[color].bar}
+  style:--body={palette.body}
+  style:--bar={palette.bar}
+  style:--ink={palette.ink}
 >
   <div class="bar" data-tauri-drag-region>
-    <div class="swatches">
-      {#each Object.entries(COLORS) as [name, c]}
-        <button
-          class="swatch"
-          class:active={name === color}
-          style:background={c.bar}
-          onclick={() => pickColor(name as ColorName)}
-          aria-label="Color {name}"
-        ></button>
-      {/each}
-    </div>
+    <ColorPicker value={color} onpick={pickColor} />
     <div class="controls">
       <button class="ctrl" onclick={newNote} aria-label="New note">+</button>
       <button
@@ -117,7 +107,9 @@
     flex-direction: column;
     height: 100vh;
     background: var(--body);
+    color: var(--ink);
     font-family: "Segoe UI", sans-serif;
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
   .bar {
@@ -127,25 +119,7 @@
     justify-content: space-between;
     align-items: center;
     background: var(--bar);
-  }
-
-  .swatches {
-    display: flex;
-    gap: 6px;
-    padding-left: 8px;
-  }
-
-  .swatch {
-    width: 14px;
-    height: 14px;
-    padding: 0;
-    border-radius: 50%;
-    border: 2px solid rgba(0, 0, 0, 0.25);
-    cursor: pointer;
-  }
-
-  .swatch.active {
-    border-color: rgba(0, 0, 0, 0.7);
+    transition: background-color 220ms ease;
   }
 
   .controls {
@@ -158,12 +132,14 @@
     border: none;
     background: transparent;
     font-size: 18px;
-    color: rgba(0, 0, 0, 0.6);
+    color: var(--ink);
+    opacity: 0.75;
     cursor: pointer;
   }
 
   .ctrl:hover {
-    background: rgba(0, 0, 0, 0.12);
+    opacity: 1;
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
   }
 
   .ctrl.del {
@@ -175,11 +151,18 @@
     font-size: 12px;
     background: #e0524a;
     color: white;
+    opacity: 1;
   }
 
   .ctrl.close:hover {
     background: #e0524a;
     color: white;
+    opacity: 1;
+  }
+
+  textarea::placeholder {
+    color: var(--ink);
+    opacity: 0.45;
   }
 
   textarea {
@@ -191,7 +174,7 @@
     outline: none;
     resize: none;
     background: transparent;
-    color: #333;
+    color: var(--ink);
     font-family: inherit;
     font-size: 15px;
     line-height: 1.4;
