@@ -3,6 +3,9 @@
 @import "./lib/themes/classic.css";
 @import "./lib/themes/index.css";
 @import "./lib/themes/blueprint.css";
+@import "./lib/themes/legal.css";
+@import "./lib/themes/terminal.css";
+@import "./lib/themes/watercolor.css";
 
 @theme inline {
   --color-note: var(--body);

@@ -1,7 +1,3 @@
-/* Shared note skeleton. Every theme builds on this.
-   Structure: .stage (inline --c-* vars) > .note[data-theme][data-tone] > .bar + .body
-   Always use child selectors (>) so themes don't leak into the picker's mini previews. */
-
 html,
 body {
   margin: 0;
@@ -14,7 +10,6 @@ body {
 }
 
 .note {
-  /* Themes may override these; --c-* always holds the raw palette. */
   --body: var(--c-body);
   --bar: var(--c-bar);
   --ink: var(--c-ink);
@@ -66,7 +61,6 @@ body {
   opacity: 0.45;
 }
 
-/* Theme picker previews: a real note at 208px, shown at a quarter size. */
 .note.mini {
   width: 208px;
   height: 208px;
@@ -75,7 +69,6 @@ body {
   pointer-events: none;
 }
 
-/* Theme and color switches crossfade the whole window. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 200ms;

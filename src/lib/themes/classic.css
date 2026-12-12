@@ -1,6 +1,3 @@
-/* Classic: a real Post-it. Soft paper gradient, light falling from the top,
-   and the bottom-right corner folded up. */
-
 .note[data-theme="classic"] {
   background-color: var(--body);
   background-image:
@@ -18,7 +15,6 @@
   box-shadow: 0 1px 0 rgb(0 0 0 / 0.06);
 }
 
-/* Where the corner used to be: shade standing in for the desk under the note. */
 .note[data-theme="classic"]::before,
 .note[data-theme="classic"]::after {
   content: "";
@@ -36,7 +32,6 @@
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
-/* The folded flap: the back of the paper, lit from the top-left. */
 .note[data-theme="classic"]::after {
   z-index: 2;
   background: linear-gradient(

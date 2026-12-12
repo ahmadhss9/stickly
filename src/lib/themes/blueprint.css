@@ -1,6 +1,3 @@
-/* Blueprint: the note's hue sunk to a deep drafting-paper tone, a white grid,
-   monospace type, a drawing frame and a title-block annotation. */
-
 .note[data-theme="blueprint"] {
   --ink: #eef4ff;
   --paper: color-mix(in srgb, var(--c-bar) 45%, black);
@@ -34,7 +31,6 @@
   letter-spacing: 0.02em;
 }
 
-/* Drawing frame with corner ticks. */
 .note[data-theme="blueprint"]::before {
   content: "";
   position: absolute;
@@ -50,7 +46,6 @@
   background-repeat: no-repeat;
 }
 
-/* Title block. */
 .note[data-theme="blueprint"]::after {
   content: "DWG " attr(data-ref) "  ·  SCALE 1:1";
   position: absolute;

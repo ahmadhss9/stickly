@@ -8,6 +8,9 @@ export const THEMES = {
   classic: { label: "Classic", transparent: false },
   index: { label: "Index Card", transparent: false },
   blueprint: { label: "Blueprint", transparent: false },
+  legal: { label: "Legal Pad", transparent: false },
+  terminal: { label: "Terminal", transparent: false },
+  watercolor: { label: "Watercolor", transparent: false },
 } as const satisfies Record<string, ThemeSpec>;
 
 export type ThemeName = keyof typeof THEMES;
