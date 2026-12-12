@@ -10,17 +10,7 @@
 "frontendDist": "../build"
 },
 "app": {
-"windows": [
-  {
-    "title": "stiq",
-    "width": 300,
-    "height": 300,
-    "minWidth": 200,
-    "minHeight": 150,
-    "decorations": false,
-    "alwaysOnTop": true
-  }
-],
+"windows": [],
 "security": {
   "csp": null
 }

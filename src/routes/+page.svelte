@@ -11,13 +11,17 @@
   } as const;
   type ColorName = keyof typeof COLORS;
 
+  const id = getCurrentWindow().label.replace(/^note-/, "");
+
   let text = $state("");
   let color = $state<ColorName>("yellow");
   let loaded = $state(false);
+  let confirming = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let confirmTimer: ReturnType<typeof setTimeout> | undefined;
 
   onMount(async () => {
-    const note = await invoke<{ text: string; color: string }>("load_note");
+    const note = await invoke<{ text: string; color: string }>("load_note", { id });
     text = note.text;
     color = note.color in COLORS ? (note.color as ColorName) : "yellow";
     loaded = true;
@@ -30,12 +34,16 @@
 
   async function save() {
     clearTimeout(timer);
-    await invoke("save_note", { note: { text, color } });
+    await invoke("save_note", { id, note: { text, color } });
   }
 
   function pickColor(name: ColorName) {
     color = name;
     save();
+  }
+
+  async function newNote() {
+    await invoke("new_note");
   }
 
   async function minimize() {
@@ -44,6 +52,18 @@
 
   async function closeNote() {
     await save();
+    await getCurrentWindow().close();
+  }
+
+  async function deleteNote() {
+    if (!confirming) {
+      confirming = true;
+      confirmTimer = setTimeout(() => (confirming = false), 3000);
+      return;
+    }
+    clearTimeout(timer); 
+    clearTimeout(confirmTimer);
+    await invoke("delete_note", { id });
     await getCurrentWindow().close();
   }
 </script>
@@ -66,6 +86,15 @@
       {/each}
     </div>
     <div class="controls">
+      <button class="ctrl" onclick={newNote} aria-label="New note">+</button>
+      <button
+        class="ctrl del"
+        class:confirm={confirming}
+        onclick={deleteNote}
+        aria-label="Delete note"
+      >
+        {confirming ? "Delete?" : "🗑"}
+      </button>
       <button class="ctrl" onclick={minimize} aria-label="Minimize">–</button>
       <button class="ctrl close" onclick={closeNote} aria-label="Close note">×</button>
     </div>
@@ -127,7 +156,7 @@
   }
 
   .ctrl {
-    width: 28px;
+    min-width: 28px;
     height: 28px;
     border: none;
     background: transparent;
@@ -138,6 +167,17 @@
 
   .ctrl:hover {
     background: rgba(0, 0, 0, 0.12);
+  }
+
+  .ctrl.del {
+    font-size: 13px;
+  }
+
+  .ctrl.confirm {
+    padding: 0 8px;
+    font-size: 12px;
+    background: #e0524a;
+    color: white;
   }
 
   .ctrl.close:hover {
