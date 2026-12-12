@@ -1,29 +1,25 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { invoke } from "@tauri-apps/api/core";
   import { getCurrentWindow } from "@tauri-apps/api/window";
-
-  const COLORS = {
-    yellow: { body: "#fff3a3", bar: "#f5e27a" },
-    pink: { body: "#ffd1e0", bar: "#f5adc6" },
-    blue: { body: "#cfe8ff", bar: "#a6cdf2" },
-    green: { body: "#d4f5cf", bar: "#a9de9f" },
-  } as const;
-  type ColorName = keyof typeof COLORS;
+  import { COLORS, DEFAULT_COLOR, resolveColor, type ColorName } from "$lib/colors";
+  import * as api from "$lib/api";
 
   const id = getCurrentWindow().label.replace(/^note-/, "");
 
   let text = $state("");
-  let color = $state<ColorName>("yellow");
+  let color = $state<ColorName>(DEFAULT_COLOR);
   let loaded = $state(false);
   let confirming = $state(false);
+  let paletteOpen = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
   let confirmTimer: ReturnType<typeof setTimeout> | undefined;
 
+  const theme = $derived(COLORS[color]);
+
   onMount(async () => {
-    const note = await invoke<{ text: string; color: string }>("load_note", { id });
+    const note = await api.loadNote(id);
     text = note.text;
-    color = note.color in COLORS ? (note.color as ColorName) : "yellow";
+    color = resolveColor(note.color);
     loaded = true;
   });
 
@@ -34,16 +30,17 @@
 
   async function save() {
     clearTimeout(timer);
-    await invoke("save_note", { id, note: { text, color } });
+    await api.saveNote(id, { text, color });
   }
 
-  function pickColor(name: ColorName) {
-    color = name;
+  function pickColor(name: string) {
+    color = resolveColor(name);
+    paletteOpen = false;
     save();
   }
 
   async function newNote() {
-    await invoke("new_note");
+    await api.newNote();
   }
 
   async function minimize() {
@@ -63,7 +60,7 @@
     }
     clearTimeout(timer); 
     clearTimeout(confirmTimer);
-    await invoke("delete_note", { id });
+    await api.deleteNote(id);
     await getCurrentWindow().close();
   }
 </script>
