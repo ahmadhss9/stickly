@@ -13,11 +13,22 @@ export const COLORS = {
   dusk: { label: "Dusk", body: "#2A2D3A", bar: "#1E2029", ink: "#E6E8F2" },
   moss: { label: "Moss", body: "#2B3A2F", bar: "#202C24", ink: "#DCE8DC" },
   ember: { label: "Ember", body: "#3A2B2B", bar: "#2B1F1F", ink: "#F2E2DC" },
+  saffron: { label: "Saffron", body: "#F6D58E", bar: "#EBBE5E", ink: "#4D3812" },
+  clay: { label: "Clay", body: "#E2C3AE", bar: "#CDA488", ink: "#4A2C1E" },
+  heather: { label: "Heather", body: "#E6D3DE", bar: "#D0B3C5", ink: "#4E3044" },
+  wisteria: { label: "Wisteria", body: "#D9CDEB", bar: "#BBA7DB", ink: "#3A2C55" },
+  pistachio: { label: "Pistachio", body: "#E1EBC4", bar: "#C6D79A", ink: "#3A4520" },
+  lagoon: { label: "Lagoon", body: "#C8E6E8", bar: "#9DD0D4", ink: "#1E4447" },
+  fog: { label: "Fog", body: "#E4E6E3", bar: "#C9CDC8", ink: "#353A36" },
+  denim: { label: "Denim", body: "#B9C8DC", bar: "#93A9C6", ink: "#1F2F45" },
+  bordeaux: { label: "Bordeaux", body: "#4A2430", bar: "#381A23", ink: "#F3DDE2" },
+  cocoa: { label: "Cocoa", body: "#3E3029", bar: "#2E231E", ink: "#EDE0D4" },
+  pine: { label: "Pine", body: "#23342F", bar: "#192622", ink: "#D6E8E0" },
+  midnight: { label: "Midnight", body: "#1C2233", bar: "#131826", ink: "#DCE3F5" },
 } as const satisfies Record<string, Palette>;
 
 export type ColorName = keyof typeof COLORS;
 export const DEFAULT_COLOR: ColorName = "butter";
-
 
 const LEGACY: Record<string, ColorName> = {
   yellow: "butter",
@@ -25,7 +36,6 @@ const LEGACY: Record<string, ColorName> = {
   blue: "mist",
   green: "sage",
 };
-
 
 export function resolveColor(name: string): ColorName {
   const mapped = LEGACY[name] ?? name;
