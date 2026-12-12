@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-note: var(--body);
+  --color-bar: var(--bar);
+  --color-ink: var(--ink);
+}
