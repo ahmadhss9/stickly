@@ -44,7 +44,7 @@
 
   {#if open}
     <div
-      class="absolute top-[22px] left-1 z-10 grid grid-cols-6 gap-1.5 rounded-lg border border-black/10 bg-white/95 p-2 shadow-lg"
+      class="absolute top-[22px] left-1 z-10 grid w-max grid-cols-[repeat(6,1.25rem)] gap-1.5 rounded-lg border border-black/10 bg-white/95 p-2 shadow-lg"
       style:transform-origin="top left"
       transition:scale={{ duration, start: 0.92, easing: cubicOut }}
       role="menu"
