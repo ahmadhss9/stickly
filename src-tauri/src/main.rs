@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    sticky_notes_lib::run()
+    stiq_lib::run()
 }

@@ -1,8 +1,8 @@
 {
 "$schema": "https://schema.tauri.app/config/2",
-"productName": "sticky-notes",
+"productName": "stiq",
 "version": "0.1.0",
-"identifier": "com.jaybo.sticky-notes",
+"identifier": "com.yaji.stiq",
 "build": {
 "beforeDevCommand": "pnpm dev",
 "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
 "app": {
 "windows": [
   {
-    "title": "sticky-notes",
+    "title": "stiq",
     "width": 300,
     "height": 300,
     "minWidth": 200,
