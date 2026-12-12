@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { listen } from "@tauri-apps/api/event";
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { COLORS, DEFAULT_COLOR, resolveColor, tone, type ColorName } from "$lib/colors";
   import { DEFAULT_THEME, THEMES, resolveTheme, type ThemeName } from "$lib/themes";
@@ -14,6 +15,8 @@
   let text = $state("");
   let color = $state<ColorName>(DEFAULT_COLOR);
   let theme = $state<ThemeName>(DEFAULT_THEME);
+  let fontSize = $state(15);
+  let animations = $state(true);
   let loaded = $state(false);
   let confirming = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -36,12 +39,25 @@
     getCurrentWindow().startResizeDragging(dir);
   }
 
-  onMount(async () => {
-    const note = await api.loadNote(id);
-    text = note.text;
-    color = resolveColor(note.color);
-    theme = resolveTheme(note.theme);
-    loaded = true;
+  onMount(() => {
+    let unlisten: (() => void) | undefined;
+
+    (async () => {
+      const [note, s] = await Promise.all([api.loadNote(id), api.getSettings()]);
+      text = note.text;
+      color = resolveColor(note.color);
+      theme = resolveTheme(note.theme);
+      fontSize = s.font_size;
+      animations = s.animations;
+      loaded = true;
+
+      unlisten = await listen<api.Settings>("settings-changed", (event) => {
+        fontSize = event.payload.font_size;
+        animations = event.payload.animations;
+      });
+    })();
+
+    return () => unlisten?.();
   });
 
   function onInput() {
@@ -55,12 +71,16 @@
   }
 
   function pickColor(name: ColorName) {
-    morph(() => (color = resolveColor(name)));
+    const apply = () => (color = resolveColor(name));
+    if (animations) morph(apply);
+    else apply();
     save();
   }
 
   function pickTheme(name: ThemeName) {
-    morph(() => (theme = resolveTheme(name)));
+    const apply = () => (theme = resolveTheme(name));
+    if (animations) morph(apply);
+    else apply();
     save();
   }
 
@@ -107,7 +127,13 @@
     <div class="rz rz-sw" role="presentation" onmousedown={() => startResize("SouthWest")}></div>
     <div class="rz rz-se" role="presentation" onmousedown={() => startResize("SouthEast")}></div>
   {/if}
-  <div class="note" data-theme={theme} data-tone={tone(color)} data-ref={ref}>
+  <div
+    class="note"
+    data-theme={theme}
+    data-tone={tone(color)}
+    data-ref={ref}
+    style:--font-size={`${fontSize}px`}
+  >
     <div class="bar" data-tauri-drag-region>
       <div class="relative flex items-center gap-1">
         <ColorPicker value={color} onpick={pickColor} />

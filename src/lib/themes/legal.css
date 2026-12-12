@@ -41,7 +41,7 @@
 .note[data-theme="legal"] .body {
   padding: 12px 14px 14px 40px;
   font-family: "Segoe UI", system-ui, sans-serif;
-  font-size: 14px;
+  font-size: var(--font-size, 15px);
   line-height: 24px;
   color: var(--ink);
   background-color: transparent;

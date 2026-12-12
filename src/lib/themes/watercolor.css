@@ -56,7 +56,7 @@
 .note[data-theme="watercolor"] .body {
   padding: 12px 15px;
   font-family: "Georgia", "Palatino Linotype", "Book Antiqua", serif;
-  font-size: 14.5px;
+  font-size: var(--font-size, 15px);
   line-height: 1.6;
   color: var(--ink);
 }
