@@ -1,6 +1,11 @@
 use serde::{Deserialize, Serialize};
 use std::{fs, path::PathBuf, time::{SystemTime, UNIX_EPOCH}};
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{
+    menu::{Menu, MenuItem},
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder,
+};
+use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 use tauri_plugin_window_state::{Builder as WindowStateBuilder, StateFlags};
 
 
@@ -75,6 +80,7 @@ fn write_note(app: &AppHandle, id: &str, note: &Note) -> Result<(), String> {
 fn open_note_window(app: &AppHandle, id: &str) -> tauri::Result<()> {
     let label = format!("note-{id}");
     if let Some(existing) = app.get_webview_window(&label) {
+        existing.unminimize()?;
         existing.set_focus()?;
         return Ok(());
     }
@@ -88,6 +94,23 @@ fn open_note_window(app: &AppHandle, id: &str) -> tauri::Result<()> {
         .always_on_top(false)
         .build()?;
     Ok(())
+}
+
+fn create_note(app: &AppHandle) -> Result<(), String> {
+    let id = new_id();
+    write_note(app, &id, &Note::default())?;
+    open_note_window(app, &id).map_err(|e| e.to_string())
+}
+
+fn show_all_notes(app: &AppHandle) {
+    if let Ok(ids) = list_ids(app) {
+        if ids.is_empty() {
+            let _ = create_note(app);
+        }
+        for id in ids {
+            let _ = open_note_window(app, &id);
+        }
+    }
 }
 
 
@@ -108,9 +131,7 @@ fn save_note(app: AppHandle, id: String, note: Note) -> Result<(), String> {
 
 #[tauri::command]
 async fn new_note(app: AppHandle) -> Result<(), String> {
-    let id = new_id();
-    write_note(&app, &id, &Note::default())?;
-    open_note_window(&app, &id).map_err(|e| e.to_string()) 
+    create_note(&app)
 }
 
 #[tauri::command]
@@ -125,6 +146,8 @@ fn delete_note(app: AppHandle, id: String) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let new_note_shortcut = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyN);
+
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(
@@ -132,7 +155,20 @@ pub fn run() {
                 .with_state_flags(StateFlags::POSITION | StateFlags::SIZE)
                 .build(),
         )
-        .setup(|app| {
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(move |app, shortcut, event| {
+                    if shortcut == &new_note_shortcut && event.state() == ShortcutState::Pressed {
+                        // Spawned: creating a window straight from an event handler can deadlock on Windows.
+                        let app = app.clone();
+                        tauri::async_runtime::spawn(async move {
+                            let _ = create_note(&app);
+                        });
+                    }
+                })
+                .build(),
+        )
+        .setup(move |app| {
             let handle = app.handle().clone();
             let mut ids = list_ids(&handle)?;
 
@@ -152,12 +188,68 @@ pub fn run() {
             for id in ids {
                 open_note_window(&handle, &id)?;
             }
+
+            if let Err(e) = app.global_shortcut().register(new_note_shortcut) {
+                eprintln!("could not register Ctrl+Alt+N: {e}");
+            }
+
+            let new_i = MenuItem::with_id(app, "new", "New note", true, None::<&str>)?;
+            let show_i = MenuItem::with_id(app, "show", "Show all notes", true, None::<&str>)?;
+            let quit_i = MenuItem::with_id(app, "quit", "Quit Stiq", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&new_i, &show_i, &quit_i])?;
+
+            TrayIconBuilder::new()
+                .icon(app.default_window_icon().unwrap().clone())
+                .tooltip("Stiq")
+                .menu(&menu)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "new" => {
+                        let app = app.clone();
+                        tauri::async_runtime::spawn(async move {
+                            let _ = create_note(&app);
+                        });
+                    }
+                    "show" => {
+                        let app = app.clone();
+                        tauri::async_runtime::spawn(async move {
+                            show_all_notes(&app);
+                        });
+                    }
+                    "quit" => app.exit(0),
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        let app = tray.app_handle().clone();
+                        tauri::async_runtime::spawn(async move {
+                            show_all_notes(&app);
+                        });
+                    }
+                })
+                .build(app)?;
+
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![load_note, save_note, new_note, delete_note])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .invoke_handler(tauri::generate_handler![
+            load_note,
+            save_note,
+            new_note,
+            delete_note
+        ])
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|_app, event| {
 
-    
+            if let RunEvent::ExitRequested { api, code, .. } = event {
+                if code.is_none() {
+                    api.prevent_exit();
+                }
+            }
+        });
 }
-
