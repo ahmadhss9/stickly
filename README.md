@@ -7,24 +7,8 @@
 <div align="center">
   <img src="docs/screenshots/magnetized-tabs.jpg" width="680" alt="Stiq magnetized 2D sticker tabs docked along the desktop edges" />
   <br />
-  <sub><i>Magnetized 2D sticker tabs docked along the monitor edges — click to peek, drag to reposition or undock.</i></sub>
+  <sub><i>Magnetized 2D sticker tabs docked along the monitor edges. Click to peek, drag to reposition or undock.</i></sub>
 </div>
-
-## Features
-
-- **Multi-note frameless windows** — Each note opens in its own compact desktop window with remembered position and size.
-- **24 curated palettes** — 17 muted light tones and 7 dark tones with verified WCAG AA contrast (`>= 4.5:1`) and smooth color crossfades.
-- **10 tactile Core themes** — *Classic*, *Index Card*, *Blueprint*, *Legal Pad*, *Terminal*, *Watercolor*, *Washi Tape*, *Corkboard Pin*, *Torn Paper*, and *Stickers* (expanded artisan themes & sticker packs live in *Stiq Pro*).
-- **Cozy 2D sticker edge tabs** — Drag any note to the left or right screen edge to tuck it into a magnetized 2D sticker tab (*Stiq Mascot*, *Mochi Cat*, or classic *Paper Tab*); click to peek (hovers nudge out gently), and drag inward or right-click to undock.
-- **System tray resident** — Stays out of the way in the tray with a customizable global shortcut (`Ctrl+Alt+N` by default) and optional **Launch at login**.
-- **Smart live scratchpad** — Type `[] ` or click the title-bar checklist icon (`Ctrl+Enter`) for clickable checklists (plus a quick checklist drawer in the bottom bar), and end any calculation with `=` (e.g. `450 * 1.12 =`, `$1,200 - 10% =`) to evaluate inline with `Tab` or one-click insert & copy.
-- **Smooth window motion** — Flicker-free open/close transitions and double-click title-bar roll-up, respecting `prefers-reduced-motion` and the in-app **Animations** setting.
-- **Color emoji support** — Color emoji font stack across all themes plus a built-in title-bar emoji picker.
-- **100% offline & crash-safe** — Zero accounts, zero telemetry, zero network requests. Notes and settings persist locally using atomic temp-file-and-rename writes.
-
-## Stiq Pro — Sneak Peek
-
-Stiq Core is free, open-source (MIT), and complete for everyday desktop notes. **Stiq Pro** is an upcoming one-time purchase (no subscription, 100% offline) for making your desktop truly yours:
 
 <div align="center">
   <table>
@@ -37,9 +21,23 @@ Stiq Core is free, open-source (MIT), and complete for everyday desktop notes. *
   </table>
 </div>
 
-- **6 Artisan Themes** — *Frosted Glass* (Windows 11 Acrylic), *Origami Fold*, *Holo Foil*, *Neon Sign*, *Pixel Retro*, and *Handwritten Notebook*.
-- **Cozy 2D Sticker Packs + Custom Upload** — Expanded desk pet & plant bezel buddies (*Biscuit Pup*, *Sprout Frog*, *Clover Bunny*, *Potted Plant*, and more) plus custom PNG/SVG sticker import.
-- **Power Workflows** — Quick Switcher (`Ctrl+Alt+K`), soft-delete trash/archive, and one-click Markdown folder backup.
+## Features
+
+- **Multi-note frameless windows**: Each note opens in its own compact desktop window with remembered position and size.
+- **24 curated palettes**: 17 muted light tones and 7 dark tones with verified WCAG AA contrast (`>= 4.5:1`) and smooth color crossfades.
+- **10 tactile Core themes**: *Classic*, *Index Card*, *Blueprint*, *Legal Pad*, *Terminal*, *Watercolor*, *Washi Tape*, *Corkboard Pin*, *Torn Paper*, and *Stickers*.
+- **Cozy 2D sticker edge tabs**: Drag any note to the left or right screen edge to tuck it into a magnetized 2D sticker tab (*Stiq Mascot*, *Mochi Cat*, or classic *Paper Tab*); click to peek (hovers nudge out gently), and drag inward or right-click to undock.
+- **System tray resident**: Stays out of the way in the tray with a customizable global shortcut (`Ctrl+Alt+N` by default) and optional **Launch at login**.
+- **Smart live scratchpad**: Type `[] ` or click the title-bar checklist icon (`Ctrl+Enter`) for clickable checklists (plus a quick checklist drawer in the bottom bar), and end any calculation with `=` (e.g. `450 * 1.12 =`, `$1,200 - 10% =`) to evaluate inline with `Tab` or one-click insert & copy.
+- **Smooth window motion**: Flicker-free open/close transitions and double-click title-bar roll-up, respecting `prefers-reduced-motion` and the in-app **Animations** setting.
+- **Color emoji support**: Color emoji font stack across all themes plus a built-in title-bar emoji picker.
+- **100% offline & crash-safe**: Zero accounts, zero telemetry, zero network requests. Notes and settings persist locally using atomic temp-file-and-rename writes.
+
+## Stiq Pro
+
+- **6 Artisan Themes**: *Frosted Glass* (Windows 11 Acrylic), *Origami Fold*, *Holo Foil*, *Neon Sign*, *Pixel Retro*, and *Handwritten Notebook*.
+- **Cozy 2D Sticker Packs + Custom Upload**: Expanded desk pet & plant bezel buddies (*Biscuit Pup*, *Sprout Frog*, *Clover Bunny*, *Potted Plant*, and more) plus custom PNG/SVG sticker import.
+- **Power Workflows**: Quick Switcher (`Ctrl+Alt+K`), soft-delete trash/archive, and one-click Markdown folder backup.
 
 ## Controls & Shortcuts
 
@@ -60,8 +58,8 @@ Stiq Core is free, open-source (MIT), and complete for everyday desktop notes. *
 
 All data stays local on your machine under `%APPDATA%\com.stiq.notes\`:
 
-- `notes/<id>.json` — Each note's text, color, theme, and cozy sticker
-- `settings.json` — Default color/theme, font size, always-on-top, animations, launch at login, and global shortcut
+- `notes/<id>.json`: Each note's text, color, theme, and cozy sticker
+- `settings.json`: Default color/theme, font size, always-on-top, animations, launch at login, and global shortcut
 
 Writes go to a `.tmp` file first and atomically replace the target so crashes cannot corrupt saved notes.
 
@@ -106,5 +104,3 @@ Release artifacts are written to:
 ## License
 
 Released under the [MIT License](LICENSE).
-
-Bundled fonts under `static/fonts/` (`Pixelify Sans` and `Caveat`) are licensed under the SIL Open Font License 1.1 (`PixelifySans-OFL.txt` and `Caveat-OFL.txt`).
