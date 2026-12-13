@@ -2,13 +2,21 @@
   <img src="src-tauri/icons/128x128.png" width="72" height="72" alt="Stiq" />
   <h1>Stiq</h1>
   <p>Fast, offline-first sticky notes for Windows 11.</p>
+  <p>
+    <a href="https://github.com/yaji33/stiq/releases"><img src="https://img.shields.io/github/v/release/yaji33/stiq?style=flat&color=ebae2f" alt="Release" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/yaji33/stiq?style=flat&color=555555" alt="MIT License" /></a>
+    <img src="https://img.shields.io/badge/platform-Windows%2011-0078d4?style=flat" alt="Windows 11" />
+    <img src="https://img.shields.io/badge/Tauri%20v2-Rust%20%2B%20Svelte%205-24c8db?style=flat" alt="Tauri v2 Rust + Svelte 5" />
+    <img src="https://img.shields.io/badge/offline--first-100%25%20local-4c9a63?style=flat" alt="100% offline" />
+  </p>
 </div>
 
 <div align="center">
   <img src="docs/screenshots/magnetized-tabs.jpg" width="680" alt="Stiq magnetized 2D sticker tabs docked along the desktop edges" />
-  <br />
-  <sub><i>Magnetized 2D sticker tabs docked along the monitor edges. Click to peek, drag to reposition or undock.</i></sub>
+  <p><sub><i>Magnetized 2D sticker tabs docked along the monitor edges. Click to peek, drag to reposition or undock.</i></sub></p>
 </div>
+
+<br />
 
 <div align="center">
   <table>
