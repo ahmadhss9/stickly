@@ -5,7 +5,9 @@
 </div>
 
 <div align="center">
-  <img src="docs/screenshots/theme-torn.png" width="180" alt="Stiq Torn Paper theme" />
+  <img src="docs/screenshots/magnetized-tabs.jpg" width="680" alt="Stiq magnetized 2D sticker tabs docked along the desktop edges" />
+  <br />
+  <sub><i>Magnetized 2D sticker tabs docked along the monitor edges — click to peek, drag to reposition or undock.</i></sub>
 </div>
 
 ## Features
