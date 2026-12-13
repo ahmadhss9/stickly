@@ -1,14 +1,15 @@
 @import "tailwindcss";
-@import "./lib/themes/base.css";
-@import "./lib/themes/classic.css";
-@import "./lib/themes/index.css";
-@import "./lib/themes/blueprint.css";
-@import "./lib/themes/legal.css";
-@import "./lib/themes/terminal.css";
-@import "./lib/themes/watercolor.css";
-@import "./lib/themes/washi.css";
-@import "./lib/themes/pin.css";
-@import "./lib/themes/torn.css";
+@import "./lib/theme/styles/base.css";
+@import "./lib/theme/styles/classic.css";
+@import "./lib/theme/styles/index.css";
+@import "./lib/theme/styles/blueprint.css";
+@import "./lib/theme/styles/legal.css";
+@import "./lib/theme/styles/terminal.css";
+@import "./lib/theme/styles/watercolor.css";
+@import "./lib/theme/styles/washi.css";
+@import "./lib/theme/styles/pin.css";
+@import "./lib/theme/styles/torn.css";
+@import "./lib/theme/styles/stickers.css";
 
 html,
 body {
@@ -19,4 +20,16 @@ body {
   --color-note: var(--body);
   --color-bar: var(--bar);
   --color-ink: var(--ink);
+  --font-emoji-ui: var(--font-emoji), "Segoe UI", sans-serif;
+}
+
+@utility picker-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.24) transparent;
+}
+
+@utility settings-scroll {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }

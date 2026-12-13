@@ -1,7 +1,89 @@
-# Tauri + SvelteKit + TypeScript
+<div align="center">
+  <img src="src-tauri/icons/128x128.png" width="72" height="72" alt="Stiq" />
+  <h1>Stiq</h1>
+  <p>Fast, offline-first sticky notes for Windows 11.</p>
+</div>
 
-This template should help get you started developing with Tauri, SvelteKit and TypeScript in Vite.
+<div align="center">
+  <img src="docs/screenshots/theme-torn.png" width="180" alt="Stiq Torn Paper theme" />
+</div>
 
-## Recommended IDE Setup
+## Features
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer).
+- **Multi-note frameless windows** — Each note opens in its own compact desktop window with remembered position and size.
+- **24 curated palettes** — 17 muted light tones and 7 dark tones with verified WCAG AA contrast (`>= 4.5:1`) and smooth color crossfades.
+- **10 tactile Core themes** — *Classic*, *Index Card*, *Blueprint*, *Legal Pad*, *Terminal*, *Watercolor*, *Washi Tape*, *Corkboard Pin*, *Torn Paper*, and *Stickers* (expanded artisan themes & sticker packs live in *Stiq Pro*).
+- **Cozy 2D sticker edge tabs** — Drag any note to the left or right screen edge to tuck it into a magnetized 2D sticker tab (*Stiq Mascot*, *Mochi Cat*, or classic *Paper Tab*); click to peek (hovers nudge out gently), and drag inward or right-click to undock.
+- **System tray resident** — Stays out of the way in the tray with a customizable global shortcut (`Ctrl+Alt+N` by default) and optional **Launch at login**.
+- **Smart live scratchpad** — Type `[] ` or click the title-bar checklist icon (`Ctrl+Enter`) for clickable checklists (plus a quick checklist drawer in the bottom bar), and end any calculation with `=` (e.g. `450 * 1.12 =`, `$1,200 - 10% =`) to evaluate inline with `Tab` or one-click insert & copy.
+- **Smooth window motion** — Flicker-free open/close transitions and double-click title-bar roll-up, respecting `prefers-reduced-motion` and the in-app **Animations** setting.
+- **Color emoji support** — Color emoji font stack across all themes plus a built-in title-bar emoji picker.
+- **100% offline & crash-safe** — Zero accounts, zero telemetry, zero network requests. Notes and settings persist locally using atomic temp-file-and-rename writes.
+
+## Controls & Shortcuts
+
+| Action | Control |
+| :--- | :--- |
+| Create and focus a new note | `Ctrl+Alt+N` *(customizable in Settings)* |
+| Roll up / expand a note | Double-click the note title bar |
+| Toggle / insert `- [ ]` checklist item | Title-bar checklist icon or `Ctrl+Enter` *(or click `[ ]` / bottom checklist pill)* |
+| Insert inline calculation result (`... =`) | `Tab` *(or click the `= result` chip in the bottom bar)* |
+| Move a note | Drag the note title bar |
+| Dock / peek a note at the screen edge | Drag to left/right edge; click tab to peek (hover nudges) |
+| Show all notes | Left-click the tray icon |
+| Tray menu | Right-click tray icon (*New note*, *Show all notes*, *Launch at login*, *Settings*, *Quit Stiq*) |
+| Delete a note | Click the trash icon twice within 3 seconds (`Delete?`) |
+| Close open picker popover | Press `Esc` or click outside |
+
+## Data Storage
+
+All data stays local on your machine under `%APPDATA%\com.stiq.notes\`:
+
+- `notes/<id>.json` — Each note's text, color, theme, and cozy sticker
+- `settings.json` — Default color/theme, font size, always-on-top, animations, launch at login, and global shortcut
+
+Writes go to a `.tmp` file first and atomically replace the target so crashes cannot corrupt saved notes.
+
+## Development & Building from Source
+
+### Prerequisites (Windows 11)
+
+- **Node.js** and **pnpm**
+- **Rust** (edition 2024 / `rustc 1.85+`)
+- **Visual Studio C++ Build Tools** (MSVC linker & Windows SDK)
+- **Microsoft Edge WebView2 Runtime** (pre-installed on Windows 11)
+
+### Commands
+
+```bash
+# Install dependencies
+pnpm install
+
+# Run in development mode (Vite + Tauri)
+pnpm tauri dev
+
+# Type-check frontend
+pnpm check
+
+# Check and test Rust backend
+cd src-tauri && cargo check && cargo test
+
+# Build release executable and Windows installers
+pnpm tauri build
+```
+
+Release artifacts are written to:
+
+- Standalone binary: `src-tauri/target/release/stiq.exe`
+- Windows installers: `src-tauri/target/release/bundle/`
+
+## Tech Stack
+
+- **Desktop shell:** Tauri v2, Rust (edition 2024)
+- **Frontend:** SvelteKit (Svelte 5 runes, static adapter), TypeScript, Tailwind CSS v4
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+Bundled fonts under `static/fonts/` (`Pixelify Sans` and `Caveat`) are licensed under the SIL Open Font License 1.1 (`PixelifySans-OFL.txt` and `Caveat-OFL.txt`).

@@ -2,7 +2,7 @@
 name = "stiq"
 version = "0.1.0"
 description = "Offline sticky notes for the desktop"
-authors = ["you"]
+authors = ["yaji33"]
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
@@ -24,6 +24,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-window-state = "2.5.1"
 tauri-plugin-global-shortcut = "2.4.1"
+tauri-plugin-autostart = "2"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

@@ -1,0 +1,13 @@
+export const STICKERS = {
+  stiq: { label: "Stiq Mascot", short: "Stiq" },
+  cat: { label: "Mochi Cat", short: "Cat" },
+  none: { label: "Paper Tab", short: "Tab" },
+} as const;
+
+export type StickerName = keyof typeof STICKERS;
+export type CozyStickerName = Exclude<StickerName, "none">;
+export const DEFAULT_STICKER: StickerName = "stiq";
+
+export function resolveSticker(name: string | undefined): StickerName {
+  return name && Object.hasOwn(STICKERS, name) ? (name as StickerName) : DEFAULT_STICKER;
+}
