@@ -20,6 +20,25 @@
 - **Color emoji support** — Color emoji font stack across all themes plus a built-in title-bar emoji picker.
 - **100% offline & crash-safe** — Zero accounts, zero telemetry, zero network requests. Notes and settings persist locally using atomic temp-file-and-rename writes.
 
+## Stiq Pro — Sneak Peek
+
+Stiq Core is free, open-source (MIT), and complete for everyday desktop notes. **Stiq Pro** is an upcoming one-time purchase (no subscription, 100% offline) for making your desktop truly yours:
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center"><img src="docs/screenshots/theme-origami.png" width="145" alt="Origami Fold theme" /><br /><sub><b>Origami Fold</b></sub></td>
+      <td align="center"><img src="docs/screenshots/theme-frosted.png" width="145" alt="Frosted Glass theme" /><br /><sub><b>Frosted Glass</b></sub></td>
+      <td align="center"><img src="docs/screenshots/theme-pixel.png" width="145" alt="Pixel Retro theme" /><br /><sub><b>Pixel Retro</b></sub></td>
+      <td align="center"><img src="docs/screenshots/theme-notebook.png" width="145" alt="Notebook theme" /><br /><sub><b>Notebook</b></sub></td>
+    </tr>
+  </table>
+</div>
+
+- **6 Artisan Themes** — *Frosted Glass* (Windows 11 Acrylic), *Origami Fold*, *Holo Foil*, *Neon Sign*, *Pixel Retro*, and *Handwritten Notebook*.
+- **Cozy 2D Sticker Packs + Custom Upload** — Expanded desk pet & plant bezel buddies (*Biscuit Pup*, *Sprout Frog*, *Clover Bunny*, *Potted Plant*, and more) plus custom PNG/SVG sticker import.
+- **Power Workflows** — Quick Switcher (`Ctrl+Alt+K`), soft-delete trash/archive, and one-click Markdown folder backup.
+
 ## Controls & Shortcuts
 
 | Action | Control |
