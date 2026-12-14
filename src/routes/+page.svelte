@@ -937,7 +937,7 @@
       await win.setSize(new LogicalSize(expandedSize[0], expandedSize[1])).catch(() => {});
       await api.setRollupState(id, null).catch(() => {});
     }
-    await win.close();
+    await win.destroy().catch(() => win.close());
   }
 
   async function closeNote() {
