@@ -8,16 +8,58 @@ use crate::{
     storage::{list_ids, new_id, read_settings, write_note},
 };
 
+pub const MIN_NOTE_WIDTH: f64 = 272.0;
+pub const MIN_NOTE_HEIGHT: f64 = 160.0;
+
+fn clamp_to_available_monitors(app: &AppHandle, x: i32, y: i32, w: u32, h: u32) -> (i32, i32) {
+    let Ok(monitors) = app.available_monitors() else {
+        return (x, y);
+    };
+    if monitors.is_empty() {
+        return (x, y);
+    }
+    let best = monitors
+        .iter()
+        .find(|m| {
+            let area = m.work_area();
+            let left = area.position.x;
+            let top = area.position.y;
+            let right = left + area.size.width as i32;
+            let bottom = top + area.size.height as i32;
+            x >= left - 64 && x < right && y >= top - 32 && y < bottom
+        })
+        .or_else(|| monitors.first());
+    let Some(mon) = best else {
+        return (x, y);
+    };
+    let area = mon.work_area();
+    let left = area.position.x;
+    let top = area.position.y;
+    let max_x = (left + area.size.width as i32 - w as i32).max(left);
+    let max_y = (top + area.size.height as i32 - h as i32).max(top);
+    (x.clamp(left, max_x), y.clamp(top, max_y))
+}
+
 pub fn open_note_window(app: &AppHandle, id: &str, bring_to_front: bool) -> tauri::Result<()> {
     let label = format!("note-{id}");
     let settings = read_settings(app);
     if let Some(existing) = app.get_webview_window(&label) {
         existing.unminimize()?;
-        if bring_to_front && !settings.always_on_top {
+        let is_docked = app
+            .state::<AppState>()
+            .docked_bounds
+            .lock()
+            .ok()
+            .map(|m| m.contains_key(&label))
+            .unwrap_or(false);
+        if bring_to_front && !settings.always_on_top && !is_docked {
             let _ = existing.set_always_on_top(true);
             existing.set_focus()?;
             let _ = existing.set_always_on_top(false);
         } else {
+            if is_docked {
+                let _ = existing.set_always_on_top(true);
+            }
             existing.set_focus()?;
         }
         return Ok(());
@@ -27,12 +69,12 @@ pub fn open_note_window(app: &AppHandle, id: &str, bring_to_front: bool) -> taur
             set.insert(label.clone());
         }
     }
-    let n = app.webview_windows().len() as f64;
+    let step = (app.webview_windows().len() % 10) as f64;
     WebviewWindowBuilder::new(app, &label, WebviewUrl::default())
         .title("Stiq")
         .inner_size(300.0, 300.0)
-        .min_inner_size(200.0, 150.0)
-        .position(120.0 + 28.0 * n, 120.0 + 28.0 * n)
+        .min_inner_size(MIN_NOTE_WIDTH, MIN_NOTE_HEIGHT)
+        .position(120.0 + 28.0 * step, 120.0 + 28.0 * step)
         .decorations(false)
         .transparent(true)
         .shadow(false)
@@ -91,8 +133,8 @@ pub fn restore_transient_windows(app: &AppHandle) {
         .unwrap_or_default();
     for (label, (w, h)) in entries {
         if let Some(win) = app.get_webview_window(&label) {
-            let _ = win.set_min_size(Some(LogicalSize::new(200.0, 150.0)));
-            let _ = win.set_size(LogicalSize::new(w, h));
+            let _ = win.set_min_size(Some(LogicalSize::new(MIN_NOTE_WIDTH, MIN_NOTE_HEIGHT)));
+            let _ = win.set_size(LogicalSize::new(w.max(MIN_NOTE_WIDTH), h.max(MIN_NOTE_HEIGHT)));
         }
     }
 
@@ -105,9 +147,10 @@ pub fn restore_transient_windows(app: &AppHandle) {
         .unwrap_or_default();
     for (label, (x, y, w, h)) in docked {
         if let Some(win) = app.get_webview_window(&label) {
-            let _ = win.set_min_size(Some(LogicalSize::new(200.0, 150.0)));
+            let (cx, cy) = clamp_to_available_monitors(app, x, y, w, h);
+            let _ = win.set_min_size(Some(LogicalSize::new(MIN_NOTE_WIDTH, MIN_NOTE_HEIGHT)));
             let _ = win.set_size(PhysicalSize::new(w, h));
-            let _ = win.set_position(PhysicalPosition::new(x, y));
+            let _ = win.set_position(PhysicalPosition::new(cx, cy));
             let _ = win.set_always_on_top(settings.always_on_top);
         }
     }

@@ -59,6 +59,7 @@
   let lastHintCheck = 0;
   let lastPeekAt = 0;
   let dragStartedAt = 0;
+  let dragStartPos: { x: number; y: number } | null = null;
   let suppressTabClick = false;
   let outsideSince: number | null = null;
   let undockedBounds: [number, number, number, number] | null = null;
@@ -145,6 +146,13 @@
     userDragging = true;
     dockHint = null;
     dragStartedAt = performance.now();
+    dragStartPos = null;
+    getCurrentWindow()
+      .outerPosition()
+      .then((p) => {
+        if (userDragging) dragStartPos = p;
+      })
+      .catch(() => {});
     stopDragWatcher();
     let pollBusy = false;
     dragWatchTimer = setInterval(async () => {
@@ -152,6 +160,8 @@
       pollBusy = true;
       try {
         if (!userDragging || closing || rolling) {
+          userDragging = false;
+          dragStartPos = null;
           stopDragWatcher();
           return;
         }
@@ -219,6 +229,8 @@
   }
 
   async function handleDragEnd() {
+    const startSnap = dragStartPos;
+    dragStartPos = null;
     userDragging = false;
     suppressTabClick = false;
     stopDragWatcher();
@@ -238,9 +250,12 @@
     const right = left + monitor.workArea.size.width;
     const bottom = top + monitor.workArea.size.height;
     const detachPx = Math.round(32 * scale);
+    const movedEnough =
+      !startSnap ||
+      Math.hypot(pos.x - startSnap.x, pos.y - startSnap.y) >= Math.round(8 * scale);
 
     if (!dockSide) {
-      if (rolledUp) return;
+      if (rolledUp || !movedEnough) return;
       const side = detectEdge(monitor, pos, size, cursor);
       if (side) {
         await dockToEdge(side, pos, size, { left, right, top, bottom, scale });
@@ -250,7 +265,7 @@
         dockSide === "left" ? pos.x > left + detachPx : pos.x + size.width < right - detachPx;
       if (movedAway) {
         await undock(false);
-      } else if (undockedBounds) {
+      } else if (undockedBounds && movedEnough) {
         undockedBounds[1] = pos.y;
         dockWorkArea = { left, right, top, bottom, scale };
         api.setDockState(id, undockedBounds).catch(() => {});
@@ -338,6 +353,18 @@
     stopPeekWatcher();
     dockBusy = true;
     try {
+      const mon = await currentMonitor().catch(() => null);
+      if (mon) {
+        const left = mon.workArea.position.x;
+        const top = mon.workArea.position.y;
+        dockWorkArea = {
+          left,
+          right: left + mon.workArea.size.width,
+          top,
+          bottom: top + mon.workArea.size.height,
+          scale: mon.scaleFactor,
+        };
+      }
       const [, savedY, peekW, peekH] = undockedBounds;
       const peekX = dockSide === "left" ? dockWorkArea.left : dockWorkArea.right - peekW;
       const peekY = Math.max(dockWorkArea.top, Math.min(savedY, dockWorkArea.bottom - peekH));
@@ -346,6 +373,7 @@
         dockSlide = dockSide;
       }
       const win = getCurrentWindow();
+      await win.setMinSize(new LogicalSize(272, 160)).catch(() => {});
       await win.setPosition(new PhysicalPosition(peekX, peekY));
       await win.setSize(new PhysicalSize(peekW, peekH));
       peeking = true;
@@ -379,8 +407,10 @@
     }
   }
 
-  function canTuck(): boolean {
-    if (!dockSide || !peeking || dockBusy || userDragging || closing || confirming) return false;
+  function canTuck(ignoreBusy = false): boolean {
+    if (!dockSide || !peeking || (!ignoreBusy && dockBusy) || userDragging || closing || confirming) {
+      return false;
+    }
     if (document.activeElement === textareaEl) return false;
     if (document.querySelector(".picker-scroll")) return false;
     return true;
@@ -395,6 +425,10 @@
       pollBusy = true;
       try {
         if (!dockSide || !peeking) {
+          stopPeekWatcher();
+          return;
+        }
+        if (await getCurrentWindow().isMinimized().catch(() => false)) {
           stopPeekWatcher();
           return;
         }
@@ -417,14 +451,27 @@
 
   async function tuckBack() {
     if (!canTuck() || !dockSide || !undockedBounds || !dockWorkArea) return;
+    const win = getCurrentWindow();
+    if (await win.isMinimized().catch(() => false)) return;
     if (await isCursorInsideWindow()) return;
     stopPeekWatcher();
     dockBusy = true;
     try {
+      const curSize = await win.innerSize().catch(() => null);
+      if (
+        curSize &&
+        curSize.width >= Math.round(272 * dockWorkArea.scale) &&
+        curSize.height >= Math.round(160 * dockWorkArea.scale) &&
+        (curSize.width !== undockedBounds[2] || curSize.height !== undockedBounds[3])
+      ) {
+        undockedBounds = [undockedBounds[0], undockedBounds[1], curSize.width, curSize.height];
+        api.setDockState(id, undockedBounds).catch(() => {});
+        save();
+      }
       if (animations && !prefersReducedMotion) {
         dockSlide = dockSide;
         await new Promise((r) => setTimeout(r, 140));
-        if (!canTuck() || (await isCursorInsideWindow())) {
+        if (!canTuck(true) || (await isCursorInsideWindow())) {
           dockSlide = null;
           return;
         }
@@ -437,12 +484,14 @@
       );
       peeking = false;
       dockSlide = null;
-      const win = getCurrentWindow();
       await win.setMinSize(new LogicalSize(minW, minH)).catch(() => {});
       await win.setSize(new PhysicalSize(tabW, tabH));
       await win.setPosition(new PhysicalPosition(tabX, tabY));
     } finally {
       dockBusy = false;
+      if (dockSide && peeking && !closing) {
+        startPeekWatcher();
+      }
     }
   }
 
@@ -459,7 +508,7 @@
     dockBusy = true;
     try {
       const win = getCurrentWindow();
-      await win.setMinSize(new LogicalSize(200, 150)).catch(() => {});
+      await win.setMinSize(new LogicalSize(272, 160)).catch(() => {});
       if (drop && undockedBounds) {
         const [, , pw, ph] = undockedBounds;
         const nx = Math.max(drop.area.left + 16, Math.min(drop.x, drop.area.right - pw - 16));
@@ -468,7 +517,7 @@
         await win.setPosition(new PhysicalPosition(nx, ny));
       } else if (nudgeInward && dockSide && undockedBounds && dockWorkArea) {
         const [, py, pw, ph] = undockedBounds;
-        const nudge = Math.round(28 * dockWorkArea.scale);
+        const nudge = Math.round(48 * dockWorkArea.scale);
         const nx =
           dockSide === "left" ? dockWorkArea.left + nudge : dockWorkArea.right - pw - nudge;
         const ny = Math.max(dockWorkArea.top, Math.min(py, dockWorkArea.bottom - ph));
@@ -492,6 +541,7 @@
   onMount(() => {
     let unlistenSettings: (() => void) | undefined;
     let unlistenMoved: (() => void) | undefined;
+    let unlistenClose: (() => void) | undefined;
 
     (async () => {
       try {
@@ -519,8 +569,8 @@
           const top = monitor.workArea.position.y;
           const right = left + monitor.workArea.size.width;
           const bottom = top + monitor.workArea.size.height;
-          const minPhysW = Math.round(200 * scale);
-          const minPhysH = Math.round(150 * scale);
+          const minPhysW = Math.round(272 * scale);
+          const minPhysH = Math.round(160 * scale);
           const safeW = savedBounds[2] < minPhysW ? Math.round(300 * scale) : savedBounds[2];
           const safeH = savedBounds[3] < minPhysH ? Math.round(300 * scale) : savedBounds[3];
           dockWorkArea = { left, right, top, bottom, scale };
@@ -549,10 +599,10 @@
           ]);
           const logW = Math.round(phys.width / scale);
           const logH = Math.round(phys.height / scale);
-          if (logW < 200 || logH < 150) {
-            const safeW = logW < 200 ? 300 : logW;
-            const safeH = logH < 150 ? 300 : logH;
-            await win.setMinSize(new LogicalSize(200, 150)).catch(() => {});
+          if (logW < 272 || logH < 160) {
+            const safeW = logW < 272 ? 300 : logW;
+            const safeH = logH < 160 ? 300 : logH;
+            await win.setMinSize(new LogicalSize(272, 160)).catch(() => {});
             await win.setAlwaysOnTop(s.always_on_top).catch(() => {});
             await win.setSize(new LogicalSize(safeW, safeH)).catch(() => {});
             if (monitor) {
@@ -612,6 +662,12 @@
           if (!userDragging || dockBusy || closing || rolling) return;
           updateDockHint();
         });
+
+        unlistenClose = await getCurrentWindow().onCloseRequested(async () => {
+          if (timer) {
+            await save().catch(() => {});
+          }
+        });
       } catch {
         phase = "idle";
         await getCurrentWindow().show().catch(() => {});
@@ -621,6 +677,7 @@
     return () => {
       unlistenSettings?.();
       unlistenMoved?.();
+      unlistenClose?.();
       stopDragWatcher();
       stopPeekWatcher();
     };
@@ -729,9 +786,10 @@
       const shouldAnimate = animations && !prefersReducedMotion;
 
       if (!rolledUp) {
-        expandedSize = [w, Math.max(150, h)];
+        textareaEl?.blur();
+        expandedSize = [w, Math.max(160, h)];
         api.setRollupState(id, expandedSize).catch(() => {});
-        await win.setMinSize(new LogicalSize(200, collapsedH));
+        await win.setMinSize(new LogicalSize(272, collapsedH));
         rolledUp = true;
         if (shouldAnimate) {
           await animateWindowHeight(win, w, h, collapsedH, 180);
@@ -739,14 +797,14 @@
           await win.setSize(new LogicalSize(w, collapsedH));
         }
       } else {
-        const targetH = Math.max(150, expandedSize?.[1] ?? 300);
+        const targetH = Math.max(160, expandedSize?.[1] ?? 300);
         rolledUp = false;
         if (shouldAnimate) {
           await animateWindowHeight(win, w, h, targetH, 180);
         } else {
           await win.setSize(new LogicalSize(w, targetH));
         }
-        await win.setMinSize(new LogicalSize(200, 150));
+        await win.setMinSize(new LogicalSize(272, 160));
         expandedSize = null;
         api.setRollupState(id, null).catch(() => {});
       }
@@ -857,7 +915,7 @@
     }
     const win = getCurrentWindow();
     if (restoreBounds && dockSide && undockedBounds) {
-      await win.setMinSize(new LogicalSize(200, 150)).catch(() => {});
+      await win.setMinSize(new LogicalSize(272, 160)).catch(() => {});
       await win.setSize(new PhysicalSize(undockedBounds[2], undockedBounds[3])).catch(() => {});
       await win.setPosition(new PhysicalPosition(undockedBounds[0], undockedBounds[1])).catch(() => {});
       await win.setAlwaysOnTop(alwaysOnTopSetting).catch(() => {});
@@ -875,7 +933,7 @@
         })
         .catch(() => {});
     } else if (restoreBounds && rolledUp && expandedSize) {
-      await win.setMinSize(new LogicalSize(200, 150)).catch(() => {});
+      await win.setMinSize(new LogicalSize(272, 160)).catch(() => {});
       await win.setSize(new LogicalSize(expandedSize[0], expandedSize[1])).catch(() => {});
       await api.setRollupState(id, null).catch(() => {});
     }
@@ -893,8 +951,10 @@
       confirmTimer = setTimeout(() => (confirming = false), 3000);
       return;
     }
-    clearTimeout(timer);
     clearTimeout(confirmTimer);
+    if (timer) {
+      await save().catch(() => {});
+    }
     await api.deleteNote(id);
     await api.setRollupState(id, null).catch(() => {});
     await api.setDockState(id, null).catch(() => {});
@@ -1029,6 +1089,7 @@
         {sticker}
         {animations}
         {confirming}
+        {rolledUp}
         docked={dockSide !== null}
         onpickColor={pickColor}
         onpickTheme={pickTheme}
@@ -1052,6 +1113,8 @@
         onkeydown={onTextareaKeyDown}
         onblur={startPeekWatcher}
         disabled={!loaded}
+        readonly={rolledUp}
+        tabindex={rolledUp ? -1 : 0}
         placeholder="Write a note… ([] for tasks, 2 + 2 = for math)"
         spellcheck="false"
       ></textarea>

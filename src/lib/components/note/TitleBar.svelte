@@ -15,6 +15,7 @@
     sticker,
     animations = true,
     confirming = false,
+    rolledUp = false,
     docked = false,
     barEl = $bindable<HTMLDivElement | undefined>(undefined),
     onpickColor,
@@ -35,6 +36,7 @@
     sticker: StickerName;
     animations?: boolean;
     confirming?: boolean;
+    rolledUp?: boolean;
     docked?: boolean;
     barEl?: HTMLDivElement;
     onpickColor: (name: ColorName) => void;
@@ -72,7 +74,12 @@
   tabindex="-1"
   onmousedown={onBarMouseDown}
 >
-  <div class="relative flex items-center gap-0.5">
+  <div
+    class="relative flex items-center gap-0.5 transition-opacity {rolledUp
+      ? 'pointer-events-none opacity-45'
+      : ''}"
+    inert={rolledUp}
+  >
     <ColorPicker value={color} {animations} onpick={onpickColor} />
     <ThemePicker value={theme} {color} {animations} onpick={onpickTheme} />
     <EmojiPicker {animations} onpick={onpickEmoji} />

@@ -74,7 +74,7 @@ export function clearCompletedChecklist(text: string): string {
 
 export function findChecklistAtCursor(text: string, cursorPos: number): ChecklistItem | null {
   for (const item of parseChecklist(text)) {
-    if (cursorPos >= item.markerStart && cursorPos <= item.markerEnd + 1) {
+    if (cursorPos >= item.markerStart && cursorPos <= item.markerEnd) {
       return item;
     }
   }
@@ -85,7 +85,7 @@ export function toggleOrPrependChecklistAt(
   text: string,
   cursorPos: number,
 ): { text: string; cursor: number } {
-  const lineStart = text.lastIndexOf("\n", Math.max(0, cursorPos - 1)) + 1;
+  const lineStart = cursorPos === 0 ? 0 : text.lastIndexOf("\n", cursorPos - 1) + 1;
   const nextNl = text.indexOf("\n", cursorPos);
   const lineEnd = nextNl === -1 ? text.length : nextNl;
   const line = text.slice(lineStart, lineEnd);
@@ -112,7 +112,7 @@ export function continueChecklistOnEnter(
   selEnd: number,
 ): { text: string; cursor: number } | null {
   if (selStart !== selEnd) return null;
-  const lineStart = text.lastIndexOf("\n", Math.max(0, selStart - 1)) + 1;
+  const lineStart = selStart === 0 ? 0 : text.lastIndexOf("\n", selStart - 1) + 1;
   const nextNl = text.indexOf("\n", selStart);
   const lineEnd = nextNl === -1 ? text.length : nextNl;
   const line = text.slice(lineStart, lineEnd);
@@ -143,7 +143,7 @@ export function expandEmptyBracketOnSpace(
   selEnd: number,
 ): { text: string; cursor: number } | null {
   if (selStart !== selEnd) return null;
-  const lineStart = text.lastIndexOf("\n", Math.max(0, selStart - 1)) + 1;
+  const lineStart = selStart === 0 ? 0 : text.lastIndexOf("\n", selStart - 1) + 1;
   const beforeCursor = text.slice(lineStart, selStart);
   const match = EMPTY_BRACKET_BEFORE_CURSOR_RE.exec(beforeCursor);
   if (!match) return null;

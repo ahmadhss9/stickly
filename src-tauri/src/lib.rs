@@ -1,5 +1,6 @@
 mod commands;
 mod shortcut;
+mod single_instance;
 mod state;
 mod storage;
 mod tray;
@@ -14,12 +15,16 @@ use tauri_plugin_window_state::{Builder as WindowStateBuilder, StateFlags};
 use crate::{
     shortcut::{default_shortcut, parse_shortcut},
     state::{AppState, Note},
-    storage::{list_ids, new_id, note_file, read_settings, write_note},
+    storage::{list_ids, new_id, note_file, read_note, read_settings, write_note},
     windows::{create_note, open_note_window},
 };
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let Some(instance_guard) = single_instance::acquire_or_activate() else {
+        return;
+    };
+
     tauri::Builder::default()
         .manage(AppState::default())
         .plugin(tauri_plugin_opener::init())
@@ -72,7 +77,21 @@ pub fn run() {
                 ids.push(id);
             }
 
+            let mut opened = 0usize;
             for id in ids {
+                if read_note(&handle, &id).is_none() {
+                    if let Ok(corrupt_path) = note_file(&handle, &id) {
+                        let backup = corrupt_path.with_extension("json.corrupt");
+                        let _ = fs::rename(&corrupt_path, backup);
+                    }
+                    continue;
+                }
+                open_note_window(&handle, &id, false)?;
+                opened += 1;
+            }
+            if opened == 0 {
+                let id = new_id();
+                write_note(&handle, &id, &Note::default())?;
                 open_note_window(&handle, &id, false)?;
             }
 
@@ -89,6 +108,7 @@ pub fn run() {
             }
 
             tray::setup_tray(app)?;
+            single_instance::spawn_activation_listener(instance_guard, handle);
 
             Ok(())
         })
@@ -107,11 +127,17 @@ pub fn run() {
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
-        .run(|_app, event| {
-            if let RunEvent::ExitRequested { api, code, .. } = event {
+        .run(|app, event| match event {
+            RunEvent::ExitRequested { api, code, .. } => {
                 if code.is_none() {
                     api.prevent_exit();
+                } else {
+                    windows::restore_transient_windows(app);
                 }
             }
+            RunEvent::Exit => {
+                windows::restore_transient_windows(app);
+            }
+            _ => {}
         });
 }

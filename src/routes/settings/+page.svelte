@@ -46,6 +46,7 @@
   let recording = $state(false);
   let shortcutError = $state("");
   let loaded = $state(false);
+  let fontSaveTimer: ReturnType<typeof setTimeout> | undefined;
 
   const previewPalette = $derived(COLORS[defaultColor]);
   const shortcutKeys = $derived(newNoteShortcut.split("+").filter(Boolean));
@@ -72,8 +73,27 @@
       });
     })();
 
-    return () => unlisten?.();
+    return () => {
+      clearTimeout(fontSaveTimer);
+      unlisten?.();
+    };
   });
+
+  function scheduleFontSave() {
+    clearTimeout(fontSaveTimer);
+    fontSaveTimer = setTimeout(() => {
+      fontSaveTimer = undefined;
+      save();
+    }, 150);
+  }
+
+  function flushFontSave() {
+    if (fontSaveTimer) {
+      clearTimeout(fontSaveTimer);
+      fontSaveTimer = undefined;
+      save();
+    }
+  }
 
   async function save(): Promise<boolean> {
     if (!loaded) return false;
@@ -117,20 +137,31 @@
     }
     if (["Control", "Alt", "AltGraph", "Shift", "Meta"].includes(e.key)) return;
 
+    if (!e.ctrlKey && !e.altKey && !e.metaKey) {
+      shortcutError = "Include Ctrl, Alt, or Win (Shift alone is not allowed)";
+      return;
+    }
+
     const mods: string[] = [];
     if (e.ctrlKey) mods.push("Ctrl");
     if (e.altKey) mods.push("Alt");
     if (e.shiftKey) mods.push("Shift");
     if (e.metaKey) mods.push("Super");
 
-    if (mods.length === 0) {
-      shortcutError = "Include Ctrl, Alt, or Shift";
-      return;
-    }
-
     const key = codeToKey(e.code);
     if (!key) {
       shortcutError = "Unsupported key";
+      return;
+    }
+
+    if (
+      e.ctrlKey &&
+      !e.altKey &&
+      !e.shiftKey &&
+      !e.metaKey &&
+      ["C", "V", "X", "Z", "A", "S"].includes(key)
+    ) {
+      shortcutError = "Standard editing shortcuts like Ctrl+C/Ctrl+V cannot be global hotkeys";
       return;
     }
 
@@ -152,9 +183,21 @@
       newNoteShortcut = prev;
     }
   }
+  function onWindowMouseDown(e: MouseEvent) {
+    if (!recording) return;
+    if ((e.target as HTMLElement | null)?.closest("[data-shortcut-recorder]")) return;
+    recording = false;
+    shortcutError = "";
+  }
+
+  function onWindowBlur() {
+    if (!recording) return;
+    recording = false;
+    shortcutError = "";
+  }
 </script>
 
-<svelte:window onkeydown={onKeyDown} />
+<svelte:window onkeydown={onKeyDown} onmousedown={onWindowMouseDown} onblur={onWindowBlur} />
 
 <div
   class="settings-scroll flex h-screen flex-col gap-3.5 overflow-y-auto bg-zinc-950 p-4 text-zinc-100 select-none"
@@ -252,7 +295,8 @@
           max="22"
           step="1"
           bind:value={fontSize}
-          oninput={save}
+          oninput={scheduleFontSave}
+          onchange={flushFontSave}
           class="cursor-pointer accent-[#F5C84B]"
         />
         <div class="flex justify-between text-[10px] text-zinc-500 tabular-nums">
@@ -369,6 +413,7 @@
 
       <button
         type="button"
+        data-shortcut-recorder
         onclick={() => {
           shortcutError = "";
           recording = !recording;

@@ -7,7 +7,7 @@ use crate::{
     shortcut::parse_shortcut,
     state::{AppState, Note, Settings},
     storage::{note_file, read_settings, valid_id, write_note, write_settings},
-    windows::create_note,
+    windows::{create_note, MIN_NOTE_HEIGHT, MIN_NOTE_WIDTH},
 };
 
 #[tauri::command]
@@ -51,8 +51,16 @@ pub async fn reopen_note(app: AppHandle, id: String) -> Result<(), String> {
     let size = existing.inner_size().ok().map(|s| s.to_logical::<f64>(scale));
     let settings = read_settings(&app);
 
+    let is_docked = app
+        .state::<AppState>()
+        .docked_bounds
+        .lock()
+        .ok()
+        .map(|m| m.contains_key(&label))
+        .unwrap_or(false);
+
     let app_clone = app.clone();
-    tauri::async_runtime::spawn(async move {
+    tauri::async_runtime::spawn_blocking(move || {
         let _ = existing.destroy();
         for _ in 0..30 {
             if app_clone.get_webview_window(&label).is_none() {
@@ -66,16 +74,16 @@ pub async fn reopen_note(app: AppHandle, id: String) -> Result<(), String> {
         let mut builder = WebviewWindowBuilder::new(&app_clone, &label, WebviewUrl::default())
             .title("Stiq")
             .inner_size(
-                size.map(|s| s.width.max(200.0)).unwrap_or(300.0),
-                size.map(|s| s.height.max(150.0)).unwrap_or(300.0),
+                size.map(|s| s.width.max(MIN_NOTE_WIDTH)).unwrap_or(300.0),
+                size.map(|s| s.height.max(MIN_NOTE_HEIGHT)).unwrap_or(300.0),
             )
-            .min_inner_size(200.0, 150.0)
+            .min_inner_size(MIN_NOTE_WIDTH, MIN_NOTE_HEIGHT)
             .decorations(false)
             .transparent(true)
             .shadow(false)
             .visible(false)
             .maximizable(false)
-            .always_on_top(settings.always_on_top);
+            .always_on_top(settings.always_on_top || is_docked);
         if let Some(p) = pos {
             builder = builder.position(p.x, p.y);
         }
@@ -104,8 +112,8 @@ pub fn reveal_note(app: AppHandle, window: tauri::WebviewWindow) -> Result<(), S
         let scale = window.scale_factor().unwrap_or(1.0);
         if let Ok(phys) = window.inner_size() {
             let logical = phys.to_logical::<f64>(scale);
-            if logical.width < 195.0 || logical.height < 145.0 {
-                let _ = window.set_min_size(Some(LogicalSize::new(200.0, 150.0)));
+            if logical.width < MIN_NOTE_WIDTH - 4.0 || logical.height < MIN_NOTE_HEIGHT - 4.0 {
+                let _ = window.set_min_size(Some(LogicalSize::new(MIN_NOTE_WIDTH, MIN_NOTE_HEIGHT)));
                 let _ = window.set_size(LogicalSize::new(
                     logical.width.max(300.0),
                     logical.height.max(300.0),
@@ -119,10 +127,13 @@ pub fn reveal_note(app: AppHandle, window: tauri::WebviewWindow) -> Result<(), S
         .ok()
         .map(|mut set| set.remove(&label))
         .unwrap_or(false);
+    if is_docked {
+        let _ = window.set_always_on_top(true);
+    }
     window.show().map_err(|e| e.to_string())?;
     if should_focus {
         let settings = read_settings(&app);
-        if !settings.always_on_top {
+        if !settings.always_on_top && !is_docked {
             let _ = window.set_always_on_top(true);
             let _ = window.set_focus();
             let _ = window.set_always_on_top(false);
@@ -226,8 +237,15 @@ pub fn set_settings(app: AppHandle, mut settings: Settings) -> Result<(), String
     settings.font_size = settings.font_size.clamp(10, 32);
     let next_shortcut = parse_shortcut(&settings.new_note_shortcut)?;
     let state = app.state::<AppState>();
+    let prev_saved = read_settings(&app);
+    let active_set = state
+        .active_shortcut
+        .lock()
+        .ok()
+        .map(|g| g.is_some())
+        .unwrap_or(false);
 
-    {
+    if active_set || settings.new_note_shortcut != prev_saved.new_note_shortcut {
         let mut guard = state.active_shortcut.lock().map_err(|e| e.to_string())?;
         let prev = *guard;
         if prev != Some(next_shortcut) {
@@ -265,7 +283,13 @@ pub fn set_settings(app: AppHandle, mut settings: Settings) -> Result<(), String
     write_settings(&app, &settings)?;
     for (label, win) in app.webview_windows() {
         if label.starts_with("note-") {
-            let _ = win.set_always_on_top(settings.always_on_top);
+            let keep_top = state
+                .docked_bounds
+                .lock()
+                .ok()
+                .map(|m| m.contains_key(&label))
+                .unwrap_or(false);
+            let _ = win.set_always_on_top(settings.always_on_top || keep_top);
         }
     }
     app.emit("settings-changed", &settings)

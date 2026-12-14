@@ -90,6 +90,12 @@ pub fn list_ids(app: &AppHandle) -> Result<Vec<String>, String> {
     Ok(ids)
 }
 
+pub fn read_note(app: &AppHandle, id: &str) -> Option<Note> {
+    let path = note_file(app, id).ok()?;
+    let raw = fs::read_to_string(path).ok()?;
+    serde_json::from_str::<Note>(&raw).ok()
+}
+
 pub fn write_note(app: &AppHandle, id: &str, note: &Note) -> Result<(), String> {
     let path = note_file(app, id)?;
     let json = serde_json::to_string(note).map_err(|e| e.to_string())?;
