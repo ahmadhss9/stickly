@@ -40,6 +40,61 @@ fn clamp_to_available_monitors(app: &AppHandle, x: i32, y: i32, w: u32, h: u32) 
     (x.clamp(left, max_x), y.clamp(top, max_y))
 }
 
+pub fn attach_note_focus_listener(win: &tauri::WebviewWindow, app: &AppHandle, id: &str) {
+    let app_handle = app.clone();
+    let label = format!("note-{id}");
+    win.on_window_event(move |event| {
+        if let tauri::WindowEvent::Focused(true) = event {
+            let is_docked = app_handle
+                .state::<AppState>()
+                .docked_bounds
+                .lock()
+                .ok()
+                .map(|m| m.contains_key(&label))
+                .unwrap_or(false);
+            if !is_docked {
+                if let Some(w) = app_handle.get_webview_window(&label) {
+                    if !w.is_minimized().unwrap_or(false) {
+                        ensure_window_on_screen(&app_handle, &w);
+                    }
+                }
+            }
+        }
+    });
+}
+
+pub fn ensure_window_on_screen(app: &AppHandle, win: &tauri::WebviewWindow) {
+    let (Ok(pos), Ok(size)) = (win.outer_position(), win.outer_size()) else {
+        return;
+    };
+    let w = size.width.max(272) as i32;
+    let h = size.height.max(160) as i32;
+    let mut visible_on_monitor = false;
+    if pos.x > -10_000 && pos.y > -10_000 {
+        if let Ok(monitors) = app.available_monitors() {
+            for m in monitors {
+                let area = m.work_area();
+                let m_left = area.position.x;
+                let m_top = area.position.y;
+                let m_right = m_left + area.size.width as i32;
+                let m_bottom = m_top + area.size.height as i32;
+                let overlap_x = (pos.x + w).min(m_right) - pos.x.max(m_left);
+                let overlap_y = (pos.y + h).min(m_bottom) - pos.y.max(m_top);
+                if overlap_x >= 48 && overlap_y >= 48 {
+                    visible_on_monitor = true;
+                    break;
+                }
+            }
+        } else {
+            visible_on_monitor = true;
+        }
+    }
+    if !visible_on_monitor {
+        let (cx, cy) = clamp_to_available_monitors(app, pos.x, pos.y, w as u32, h as u32);
+        let _ = win.set_position(PhysicalPosition::new(cx, cy));
+    }
+}
+
 pub fn open_note_window(app: &AppHandle, id: &str, bring_to_front: bool) -> tauri::Result<()> {
     let label = format!("note-{id}");
     let settings = read_settings(app);
@@ -52,6 +107,9 @@ pub fn open_note_window(app: &AppHandle, id: &str, bring_to_front: bool) -> taur
             .ok()
             .map(|m| m.contains_key(&label))
             .unwrap_or(false);
+        if !is_docked {
+            ensure_window_on_screen(app, &existing);
+        }
         if bring_to_front && !settings.always_on_top && !is_docked {
             let _ = existing.set_always_on_top(true);
             existing.set_focus()?;
@@ -70,7 +128,7 @@ pub fn open_note_window(app: &AppHandle, id: &str, bring_to_front: bool) -> taur
         }
     }
     let step = (app.webview_windows().len() % 10) as f64;
-    WebviewWindowBuilder::new(app, &label, WebviewUrl::default())
+    let win = WebviewWindowBuilder::new(app, &label, WebviewUrl::default())
         .title("Stiq")
         .inner_size(300.0, 300.0)
         .min_inner_size(MIN_NOTE_WIDTH, MIN_NOTE_HEIGHT)
@@ -83,6 +141,7 @@ pub fn open_note_window(app: &AppHandle, id: &str, bring_to_front: bool) -> taur
         .focused(bring_to_front)
         .always_on_top(settings.always_on_top)
         .build()?;
+    attach_note_focus_listener(&win, app, id);
     Ok(())
 }
 
@@ -152,6 +211,7 @@ pub fn restore_transient_windows(app: &AppHandle) {
             let _ = win.set_size(PhysicalSize::new(w, h));
             let _ = win.set_position(PhysicalPosition::new(cx, cy));
             let _ = win.set_always_on_top(settings.always_on_top);
+            let _ = win.set_skip_taskbar(false);
         }
     }
 }

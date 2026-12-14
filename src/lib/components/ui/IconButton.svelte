@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon, { type IconName } from "$lib/components/ui/Icon.svelte";
+  import { tooltip } from "$lib/utils/tooltip";
 
   let {
     icon,
@@ -41,7 +42,7 @@
   aria-label={label}
   aria-haspopup={ariaHaspopup}
   aria-expanded={ariaExpanded}
-  {title}
+  use:tooltip={confirm ? null : title}
 >
   {#if confirm}
     {confirmLabel}

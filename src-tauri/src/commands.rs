@@ -7,7 +7,7 @@ use crate::{
     shortcut::parse_shortcut,
     state::{AppState, Note, Settings},
     storage::{note_file, read_settings, valid_id, write_note, write_settings},
-    windows::{create_note, MIN_NOTE_HEIGHT, MIN_NOTE_WIDTH},
+    windows::{attach_note_focus_listener, create_note, MIN_NOTE_HEIGHT, MIN_NOTE_WIDTH},
 };
 
 #[tauri::command]
@@ -60,6 +60,7 @@ pub async fn reopen_note(app: AppHandle, id: String) -> Result<(), String> {
         .unwrap_or(false);
 
     let app_clone = app.clone();
+    let note_id = id.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let _ = existing.destroy();
         for _ in 0..30 {
@@ -83,11 +84,14 @@ pub async fn reopen_note(app: AppHandle, id: String) -> Result<(), String> {
             .shadow(false)
             .visible(false)
             .maximizable(false)
+            .skip_taskbar(is_docked)
             .always_on_top(settings.always_on_top || is_docked);
         if let Some(p) = pos {
             builder = builder.position(p.x, p.y);
         }
-        let _ = builder.build();
+        if let Ok(win) = builder.build() {
+            attach_note_focus_listener(&win, &app_clone, &note_id);
+        }
     });
     Ok(())
 }
@@ -129,6 +133,9 @@ pub fn reveal_note(app: AppHandle, window: tauri::WebviewWindow) -> Result<(), S
         .unwrap_or(false);
     if is_docked {
         let _ = window.set_always_on_top(true);
+        let _ = window.set_skip_taskbar(true);
+    } else {
+        crate::windows::ensure_window_on_screen(&app, &window);
     }
     window.show().map_err(|e| e.to_string())?;
     if should_focus {
@@ -180,12 +187,15 @@ pub fn set_dock_state(
     if let Ok(mut map) = app.state::<AppState>().docked_bounds.lock() {
         match bounds {
             Some(b) => {
-                map.insert(label, b);
+                map.insert(label.clone(), b);
             }
             None => {
                 map.remove(&label);
             }
         }
+    }
+    if let Some(win) = app.get_webview_window(&label) {
+        let _ = win.set_skip_taskbar(bounds.is_some());
     }
     Ok(())
 }

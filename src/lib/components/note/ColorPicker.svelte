@@ -3,6 +3,7 @@
   import { cubicOut } from "svelte/easing";
   import { COLORS, type ColorName } from "$lib/theme/colors";
   import { portal } from "$lib/utils/portal";
+  import { tooltip } from "$lib/utils/tooltip";
 
   let {
     value,
@@ -70,7 +71,7 @@
     aria-label="Change color"
     aria-haspopup="true"
     aria-expanded={open}
-    title={COLORS[value].label}
+    use:tooltip={COLORS[value].label}
   ></button>
 
   {#if open}
@@ -92,7 +93,7 @@
           onclick={() => pick(name)}
           role="menuitem"
           aria-label={COLORS[name].label}
-          title={COLORS[name].label}
+          use:tooltip={COLORS[name].label}
         ></button>
       {/each}
     </div>

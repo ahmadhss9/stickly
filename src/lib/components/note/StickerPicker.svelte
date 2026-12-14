@@ -2,6 +2,7 @@
   import { scale } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import { portal } from "$lib/utils/portal";
+  import { tooltip } from "$lib/utils/tooltip";
   import IconButton from "$lib/components/ui/IconButton.svelte";
   import CozySticker from "$lib/components/ui/CozySticker.svelte";
   import { STICKERS, type CozyStickerName, type StickerName } from "$lib/theme/stickers";
@@ -100,7 +101,7 @@
             onclick={() => pick(name)}
             role="menuitem"
             aria-label={STICKERS[name].label}
-            title={STICKERS[name].label}
+            use:tooltip={STICKERS[name].label}
           >
             <CozySticker {name} mode="badge" class="size-8" />
             <span class="truncate text-[10px] leading-none text-neutral-700">
@@ -118,7 +119,7 @@
         onclick={() => pick("none")}
         role="menuitem"
         aria-label={STICKERS.none.label}
-        title={STICKERS.none.label}
+        use:tooltip={STICKERS.none.label}
       >
         <span class="h-3.5 w-1.5 rounded-full border border-black/25 bg-black/15"></span>
         <span class="text-[10px] leading-none text-neutral-700">{STICKERS.none.label}</span>

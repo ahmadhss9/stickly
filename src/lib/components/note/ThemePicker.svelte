@@ -4,6 +4,7 @@
   import { THEMES, type ThemeName } from "$lib/theme/registry";
   import { tone, type ColorName } from "$lib/theme/colors";
   import { portal } from "$lib/utils/portal";
+  import { tooltip } from "$lib/utils/tooltip";
   import IconButton from "$lib/components/ui/IconButton.svelte";
   import CozySticker from "$lib/components/ui/CozySticker.svelte";
 
@@ -94,7 +95,7 @@
           onclick={() => pick(name)}
           role="menuitem"
           aria-label={THEMES[name].label}
-          title={THEMES[name].label}
+          use:tooltip={THEMES[name].label}
         >
           <span
             class="block size-[3.25rem] overflow-hidden rounded-md transition-transform duration-150 hover:scale-105 {name ===

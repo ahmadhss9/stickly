@@ -2,6 +2,7 @@
   import { scale } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
   import { portal } from "$lib/utils/portal";
+  import { tooltip } from "$lib/utils/tooltip";
   import type { ChecklistItem, MathMatch } from "$lib/editor/scratchpad";
 
   let {
@@ -109,7 +110,7 @@
           onclick={togglePopover}
           aria-haspopup="dialog"
           aria-expanded={open}
-          title="Open checklist items (Ctrl+Enter toggles line)"
+          use:tooltip={"Open checklist items (Ctrl+Enter toggles line)"}
         >
           <svg
             class="size-3 shrink-0"
@@ -137,7 +138,7 @@
           type="button"
           class="inline-flex max-w-full cursor-pointer items-center gap-1 truncate rounded bg-ink/10 px-1.5 py-0.5 font-mono font-medium text-ink transition-colors duration-100 hover:bg-ink/15"
           onclick={handleMathClick}
-          title="Insert {pendingMath.formatted} & copy (or press Tab)"
+          use:tooltip={`Insert ${pendingMath.formatted} & copy (or press Tab)`}
         >
           <span class="truncate">{copied ? "Copied" : `= ${pendingMath.formatted}`}</span>
         </button>
