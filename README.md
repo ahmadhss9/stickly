@@ -12,8 +12,8 @@
 </div>
 
 <div align="center">
-  <img src="docs/screenshots/magnetized-tabs.jpg" width="680" alt="Stiq magnetized 2D sticker tabs docked along the desktop edges" />
-  <p><sub><i>Magnetized 2D sticker tabs docked along the monitor edges. Click to peek, drag to reposition or undock.</i></sub></p>
+  <img src="docs/screenshots/stiq-cover.png" width="760" alt="Stiq desktop showcase with magnetized 2D sticker tabs and tactile themes" />
+  <p><sub><i>Offline-first sticky notes with magnetized 2D sticker edge tabs, tactile themes, and live checklists.</i></sub></p>
 </div>
 
 <br />
@@ -43,9 +43,12 @@
 
 ## Stiq Pro
 
-- **6 Artisan Themes**: *Frosted Glass* (Windows 11 Acrylic), *Origami Fold*, *Holo Foil*, *Neon Sign*, *Pixel Retro*, and *Handwritten Notebook*.
-- **Cozy 2D Sticker Packs + Custom Upload**: Expanded desk pet & plant bezel buddies (*Biscuit Pup*, *Sprout Frog*, *Clover Bunny*, *Potted Plant*, and more) plus custom PNG/SVG sticker import.
-- **Power Workflows**: Quick Switcher (`Ctrl+Alt+K`), soft-delete trash/archive, and one-click Markdown folder backup.
+Looking for more themes, custom stickers, or app-aware workflows? Try the interactive demo and explore **Stiq Pro** at [stiqnotes.vercel.app](https://stiqnotes.vercel.app):
+
+- **15 Extra Themes**: Minimalist (*Swiss Grid*, *E-Ink Matte*, *Linen Card*), Tech (*IDE Buffer*, *PCB Trace*, *Telemetry HUD*), and Craft (*Frosted Glass*, *Origami Fold*, *Holo Foil*, *Neon Sign*, *Pixel Retro*, *Thermal Receipt*, *Cassette J-Card*, *Riso Print*, *Notebook*).
+- **20 Built-In Stickers + Custom Uploads**: Cozy pets & sleek bezel stickers (*Terminal Prompt*, *Matte Vinyl*, *Sleepy Fox*, *Boba Bear*, and more) plus PNG, JPG, WebP, and SVG uploads.
+- **App & Browser Tab Pinning**: Bind cheat-sheet or reference notes to specific desktop apps or active browser tabs.
+- **Image Pasting & Power Tools**: Paste or drop screenshots onto notes, search instantly with Quick Switcher (`Ctrl+Alt+K`), recover deleted notes from Trash, and export 1-click Markdown backups.
 
 ## Controls & Shortcuts
 
