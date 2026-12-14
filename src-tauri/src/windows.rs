@@ -50,7 +50,7 @@ pub fn open_settings_window(app: &AppHandle) -> tauri::Result<()> {
         existing.set_focus()?;
         return Ok(());
     }
-    WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("settings".into()))
+    WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("settings/".into()))
         .title("Stiq Settings")
         .inner_size(420.0, 620.0)
         .resizable(false)
