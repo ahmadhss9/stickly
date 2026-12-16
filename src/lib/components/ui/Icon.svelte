@@ -9,7 +9,11 @@
     | "paw"
     | "checklist"
     | "undock"
-    | "chevron-down";
+    | "chevron-down"
+    | "rotate-ccw"
+    | "check"
+    | "alert"
+    | "loader";
 </script>
 
 <script lang="ts">
@@ -65,5 +69,16 @@
     <path d="m14 9 3 3-3 3" />
   {:else if name === "chevron-down"}
     <path d="m6 9 6 6 6-6" />
+  {:else if name === "rotate-ccw"}
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5" />
+  {:else if name === "check"}
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  {:else if name === "alert"}
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7.5v5.5" />
+    <path d="M12 16.5h.01" />
+  {:else if name === "loader"}
+    <path d="M21 12a9 9 0 1 1-6.2-8.56" />
   {/if}
 </svg>

@@ -356,12 +356,12 @@ pub fn set_settings(app: AppHandle, mut settings: Settings) -> Result<(), String
             if let Some(old) = prev {
                 let _ = app.global_shortcut().unregister(old);
             }
-            if let Err(e) = app.global_shortcut().register(next_shortcut) {
+            if app.global_shortcut().register(next_shortcut).is_err() {
                 if let Some(old) = prev {
                     let _ = app.global_shortcut().register(old);
                 }
                 return Err(format!(
-                    "Could not register '{}': {e}",
+                    "{} is already used by another app.",
                     settings.new_note_shortcut
                 ));
             }
@@ -373,9 +373,9 @@ pub fn set_settings(app: AppHandle, mut settings: Settings) -> Result<(), String
     let current_auto = auto.is_enabled().unwrap_or(false);
     if settings.launch_at_login != current_auto {
         if settings.launch_at_login {
-            auto.enable().map_err(|e| e.to_string())?;
+            auto.enable().map_err(|_| "Couldn't change that. Try again.")?;
         } else {
-            auto.disable().map_err(|e| e.to_string())?;
+            auto.disable().map_err(|_| "Couldn't change that. Try again.")?;
         }
     }
     if let Ok(guard) = state.autostart_item.lock() {

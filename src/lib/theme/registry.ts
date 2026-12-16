@@ -2,9 +2,13 @@ export type ThemeSpec = {
   label: string;
   /** Uses a transparent padded stage for outer decorations. */
   transparent: boolean;
+  holiday?: boolean;
 };
 
 export const THEMES = {
+  eve: { label: "Christmas Eve", transparent: false, holiday: true },
+  lights: { label: "String Lights", transparent: true, holiday: true },
+  wrap: { label: "Gift Wrap", transparent: true, holiday: true },
   classic: { label: "Classic", transparent: false },
   index: { label: "Index Card", transparent: false },
   blueprint: { label: "Blueprint", transparent: false },
@@ -19,6 +23,18 @@ export const THEMES = {
 
 export type ThemeName = keyof typeof THEMES;
 export const DEFAULT_THEME: ThemeName = "classic";
+
+/** Christmas designs lead the pickers in December and wait at the end otherwise. */
+export function isHolidaySeason(): boolean {
+  return new Date().getMonth() === 11;
+}
+
+/** Keeps the given order, apart from moving holiday items to the front or the back. */
+export function bySeason<T>(items: T[], isHoliday: (item: T) => boolean): T[] {
+  const rest = items.filter((item) => !isHoliday(item));
+  const holiday = items.filter(isHoliday);
+  return isHolidaySeason() ? [...holiday, ...rest] : [...rest, ...holiday];
+}
 
 export function resolveTheme(name: string | undefined): ThemeName {
   return name && Object.hasOwn(THEMES, name) ? (name as ThemeName) : DEFAULT_THEME;

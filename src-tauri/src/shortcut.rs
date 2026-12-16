@@ -21,16 +21,16 @@ fn is_reserved_ctrl_combo(parsed: &Shortcut) -> bool {
 pub fn parse_shortcut(raw: &str) -> Result<Shortcut, String> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err("Shortcut cannot be empty".into());
+        return Err("Pick a shortcut.".into());
     }
     let parsed = trimmed
         .parse::<Shortcut>()
-        .map_err(|e| format!("Invalid shortcut '{trimmed}': {e}"))?;
+        .map_err(|_| "That shortcut can't be used.".to_string())?;
     if !has_primary_modifier(parsed.mods) {
-        return Err("Shortcut must include Ctrl, Alt, or Win (Shift alone is not allowed)".into());
+        return Err("Add Ctrl, Alt or Win.".into());
     }
     if is_reserved_ctrl_combo(&parsed) {
-        return Err("Standard editing shortcuts like Ctrl+C/Ctrl+V cannot be global hotkeys".into());
+        return Err("That one is already used for editing.".into());
     }
     Ok(parsed)
 }

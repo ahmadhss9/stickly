@@ -5,6 +5,8 @@
   import { tooltip } from "$lib/utils/tooltip";
   import IconButton from "$lib/components/ui/IconButton.svelte";
   import CozySticker from "$lib/components/ui/CozySticker.svelte";
+  import { isFestive } from "$lib/components/ui/FestiveSticker.svelte";
+  import { bySeason } from "$lib/theme/registry";
   import { STICKERS, type CozyStickerName, type StickerName } from "$lib/theme/stickers";
 
   let {
@@ -17,8 +19,11 @@
     onpick: (name: StickerName) => void;
   } = $props();
 
-  const COZY_NAMES = (Object.keys(STICKERS) as StickerName[]).filter(
-    (name): name is CozyStickerName => name !== "none",
+  const COZY_NAMES = bySeason(
+    (Object.keys(STICKERS) as StickerName[]).filter(
+      (name): name is CozyStickerName => name !== "none",
+    ),
+    isFestive,
   );
 
   let open = $state(false);
@@ -90,7 +95,7 @@
       transition:scale={{ duration, start: 0.92, easing: cubicOut }}
       role="menu"
     >
-      <div class="grid grid-cols-2 gap-1.5">
+      <div class="grid grid-cols-3 gap-1.5">
         {#each COZY_NAMES as name (name)}
           <button
             type="button"
@@ -104,7 +109,7 @@
             use:tooltip={STICKERS[name].label}
           >
             <CozySticker {name} mode="badge" class="size-8" />
-            <span class="truncate text-[10px] leading-none text-neutral-700">
+            <span class="w-full truncate text-center text-[10px] leading-tight text-neutral-700">
               {STICKERS[name].short}
             </span>
           </button>

@@ -9,6 +9,9 @@
 @import "./lib/theme/styles/washi.css";
 @import "./lib/theme/styles/pin.css";
 @import "./lib/theme/styles/torn.css";
+@import "./lib/theme/styles/eve.css";
+@import "./lib/theme/styles/lights.css";
+@import "./lib/theme/styles/wrap.css";
 @import "./lib/theme/styles/stickers.css";
 
 html,

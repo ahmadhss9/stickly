@@ -33,7 +33,7 @@
 
 - **Multi-note frameless windows**: Each note opens in its own compact desktop window with remembered position and size.
 - **24 curated palettes**: 17 muted light tones and 7 dark tones with verified WCAG AA contrast (`>= 4.5:1`) and smooth color crossfades.
-- **10 tactile Core themes**: *Classic*, *Index Card*, *Blueprint*, *Legal Pad*, *Terminal*, *Watercolor*, *Washi Tape*, *Corkboard Pin*, *Torn Paper*, and *Stickers*.
+- **13 tactile Core themes**: *Classic*, *Index Card*, *Blueprint*, *Legal Pad*, *Terminal*, *Watercolor*, *Washi Tape*, *Corkboard Pin*, *Torn Paper*, *Stickers*, and three for Christmas: *Christmas Eve*, *String Lights*, and *Gift Wrap*.
 - **Cozy 2D sticker edge tabs**: Drag any note to the left or right screen edge to tuck it into a magnetized 2D sticker tab (*Stiq Mascot*, *Mochi Cat*, or classic *Paper Tab*); click to peek (hovers nudge out gently), and drag inward or right-click to undock.
 - **System tray resident**: Stays out of the way in the tray with a customizable global shortcut (`Ctrl+Alt+N` by default) and optional **Launch at login**.
 - **Smart live scratchpad**: Type `[] ` or click the title-bar checklist icon (`Ctrl+Enter`) for clickable checklists (plus a quick checklist drawer in the bottom bar), and end any calculation with `=` (e.g. `450 * 1.12 =`, `$1,200 - 10% =`) to evaluate inline with `Tab` or one-click insert & copy.
@@ -46,7 +46,7 @@
 Looking for more themes, custom stickers, or app-aware workflows? Try the interactive demo and explore **Stiq Pro** at [stiqnotes.vercel.app](https://stiqnotes.vercel.app):
 
 - **15 Extra Themes**: Minimalist (*Swiss Grid*, *E-Ink Matte*, *Linen Card*), Tech (*IDE Buffer*, *PCB Trace*, *Telemetry HUD*), and Craft (*Frosted Glass*, *Origami Fold*, *Holo Foil*, *Neon Sign*, *Pixel Retro*, *Thermal Receipt*, *Cassette J-Card*, *Riso Print*, *Notebook*).
-- **20 Built-In Stickers + Custom Uploads**: Cozy pets & sleek bezel stickers (*Terminal Prompt*, *Matte Vinyl*, *Sleepy Fox*, *Boba Bear*, and more) plus PNG, JPG, WebP, and SVG uploads.
+- **34 Built-In Stickers + Custom Uploads**: Cozy pets & sleek bezel stickers (*Terminal Prompt*, *Matte Vinyl*, *Sleepy Fox*, *Boba Bear*, and more) plus PNG, JPG, WebP, and SVG uploads.
 - **App & Browser Tab Pinning**: Bind cheat-sheet or reference notes to specific desktop apps or active browser tabs.
 - **Image Pasting & Power Tools**: Paste or drop screenshots onto notes, search instantly with Quick Switcher (`Ctrl+Alt+K`), recover deleted notes from Trash, and export 1-click Markdown backups.
 

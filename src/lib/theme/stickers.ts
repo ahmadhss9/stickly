@@ -1,6 +1,12 @@
 export const STICKERS = {
   stiq: { label: "Stiq Mascot", short: "Stiq" },
   cat: { label: "Mochi Cat", short: "Cat" },
+  santa: { label: "Santa Stiq", short: "Santa" },
+  reindeer: { label: "Rosy Reindeer", short: "Deer" },
+  tree: { label: "Little Tree", short: "Tree" },
+  snowman: { label: "Frosty Snowman", short: "Snowman" },
+  gift: { label: "Happy Gift", short: "Gift" },
+  gingerbread: { label: "Ginger Cookie", short: "Ginger" },
   none: { label: "Paper Tab", short: "Tab" },
 } as const;
 
