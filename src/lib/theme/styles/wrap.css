@@ -12,7 +12,7 @@
 .note[data-theme="wrap"]::before {
   content: "";
   position: absolute;
-  inset: 28px 0 0;
+  inset: 33px 0 0;
   z-index: 0;
   pointer-events: none;
   opacity: 0.09;
@@ -25,19 +25,22 @@
   position: absolute;
   top: -14px;
   left: 50%;
-  width: 60px;
-  height: 30px;
+  width: 50px;
+  height: 20px;
   transform: translateX(-50%);
   z-index: 5;
   pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30' viewBox='0 0 60 30'%3E%3Cg stroke='%237a1519' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M27 15L17 28l5-.8 2 2.3 8-12z' fill='%23b4262c'/%3E%3Cpath d='M33 15l10 13-5-.8-2 2.3-8-12z' fill='%23b4262c'/%3E%3Cpath d='M29 14C22 1 5-1 5 9s14 12 24 7z' fill='%23d8383c'/%3E%3Cpath d='M31 14C38 1 55-1 55 9s-14 12-24 7z' fill='%23d8383c'/%3E%3Crect x='24.5' y='8.5' width='11' height='11' rx='3.5' fill='%23e85652'/%3E%3C/g%3E%3Cpath d='M11 8c3-2 8 0 12 4M49 8c-3-2-8 0-12 4' fill='none' stroke='%23ff9d95' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='24' viewBox='0 0 60 24'%3E%3Cg stroke='%237a1519' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M28 14C22 1 4-1 4 11s14 14 24 6z' fill='%23d8383c'/%3E%3Cpath d='M32 14C38 1 56-1 56 11s-14 14-24 6z' fill='%23d8383c'/%3E%3Crect x='24' y='9.5' width='12' height='11.5' rx='3.6' fill='%23e85652'/%3E%3C/g%3E%3Cpath d='M10 10c3-3 9-1 13 4M50 10c-3-3-9-1-13 4' fill='none' stroke='%23ff9d95' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
 }
 
-/* The title bar is the ribbon. */
+/* The title bar is the ribbon, with its buttons clear of the bow. */
 .note[data-theme="wrap"] > .bar {
   --ink: #fff6ec;
 
+  height: 33px;
+  box-sizing: border-box;
+  padding-top: 5px;
   color: var(--ink);
   border-radius: 3px 3px 0 0;
   background:
