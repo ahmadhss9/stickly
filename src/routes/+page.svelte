@@ -49,7 +49,9 @@
   let expandedSize = $state<[number, number] | null>(null);
   let dockSide = $state<"left" | "right" | null>(null);
   let peeking = $state(false);
-  let dockSlide = $state<"left" | "right" | null>(null);
+  let dockMotion = $state<"tucking" | "tucked" | "opening" | null>(null);
+  let dockOrigin = $state<{ x: number; y: number } | null>(null);
+  let tabMotion = $state<"press" | "hidden" | "pop" | null>(null);
   let dockHint = $state<"left" | "right" | null>(null);
 
   let rolling = false;
@@ -79,6 +81,12 @@
   let confirmTimer: ReturnType<typeof setTimeout> | undefined;
   let dragWatchTimer: ReturnType<typeof setInterval> | undefined;
   let peekWatchTimer: ReturnType<typeof setInterval> | undefined;
+  let motionTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const TUCK_MS = 240;
+  const OPEN_MS = 320;
+  const POP_MS = 340;
+  const PRESS_MS = 80;
 
   const palette = $derived(COLORS[color]);
   const themeSpec = $derived<ThemeSpec>(THEMES[theme]);
@@ -289,7 +297,8 @@
           await win.setAlwaysOnTop(true).catch(() => {});
           await win.setMinSize(new LogicalSize(minW, minH)).catch(() => {});
           await win.setSize(new PhysicalSize(tabW, tabH));
-          await win.setPosition(new PhysicalPosition(tabX, tabY));
+          if (motionOn()) await glideWindow(pos, { x: tabX, y: tabY }, 160);
+          else await win.setPosition(new PhysicalPosition(tabX, tabY));
           save();
         } finally {
           dockBusy = false;
@@ -317,6 +326,132 @@
     };
   }
 
+  type Rect = { x: number; y: number; width: number; height: number };
+
+  const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+  const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+  const motionOn = () => animations && !prefersReducedMotion;
+
+  // Point the note shrinks into: the middle of its edge tab, in window CSS pixels.
+  function tabOrigin(side: "left" | "right", tabY: number, win: Rect, area: NonNullable<typeof dockWorkArea>) {
+    const { tabW, tabH } = tuckedDimensions(area.scale);
+    const centerX = side === "left" ? area.left + tabW / 2 : area.right - tabW / 2;
+    const clamp = (v: number, max: number) => Math.max(0, Math.min(max, v));
+    return {
+      x: clamp(centerX - win.x, win.width) / area.scale,
+      y: clamp(tabY + tabH / 2 - win.y, win.height) / area.scale,
+    };
+  }
+
+  // The webview catches up a moment after the native resize; wait so nothing paints at the old size.
+  async function resizeSettled(width: number, height: number, scale: number) {
+    const until = performance.now() + 150;
+    while (performance.now() < until) {
+      await nextFrame();
+      if (
+        Math.abs(window.innerWidth - width / scale) < 2 &&
+        Math.abs(window.innerHeight - height / scale) < 2
+      ) {
+        break;
+      }
+    }
+    await nextFrame();
+  }
+
+  function glideWindow(from: { x: number; y: number }, to: { x: number; y: number }, ms: number) {
+    const win = getCurrentWindow();
+    return new Promise<void>((resolve) => {
+      const start = performance.now();
+      let inFlight = false;
+      const step = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - start) / ms));
+        const eased = 1 - (1 - t) ** 3;
+        if (t >= 1) {
+          win.setPosition(new PhysicalPosition(to.x, to.y)).catch(() => {}).finally(resolve);
+          return;
+        }
+        if (!inFlight) {
+          inFlight = true;
+          win
+            .setPosition(
+              new PhysicalPosition(
+                Math.round(from.x + (to.x - from.x) * eased),
+                Math.round(from.y + (to.y - from.y) * eased),
+              ),
+            )
+            .catch(() => {})
+            .finally(() => (inFlight = false));
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  function popTab() {
+    clearTimeout(motionTimer);
+    dockMotion = null;
+    dockOrigin = null;
+    tabMotion = "pop";
+    motionTimer = setTimeout(() => (tabMotion = null), POP_MS);
+  }
+
+  function releaseNote() {
+    clearTimeout(motionTimer);
+    dockMotion = "opening";
+    motionTimer = setTimeout(() => {
+      dockMotion = null;
+      dockOrigin = null;
+    }, OPEN_MS);
+  }
+
+  function resetMotion() {
+    clearTimeout(motionTimer);
+    dockMotion = null;
+    dockOrigin = null;
+    tabMotion = null;
+  }
+
+  // Swap the edge tab for the full note, growing it out of the tab.
+  async function growFromTab(target: Rect, reveal: () => void) {
+    const win = getCurrentWindow();
+    const side = dockSide;
+    const area = dockWorkArea;
+    const animate = motionOn() && side !== null && area !== null;
+    let origin: { x: number; y: number } | null = null;
+    if (animate) {
+      clearTimeout(motionTimer);
+      const tab = await win.outerPosition();
+      const { tabW, tabH } = tuckedDimensions(area.scale);
+      const clamp = (v: number, max: number) => Math.max(0, Math.min(max, v));
+      origin = {
+        x: clamp(tab.x + tabW / 2 - target.x, target.width) / area.scale,
+        y: clamp(tab.y + tabH / 2 - target.y, target.height) / area.scale,
+      };
+      tabMotion = "press";
+      await pause(PRESS_MS);
+      tabMotion = "hidden";
+      await tick();
+      await nextFrame();
+    }
+    await win.setMinSize(new LogicalSize(272, 160)).catch(() => {});
+    await win.setPosition(new PhysicalPosition(target.x, target.y));
+    await win.setSize(new PhysicalSize(target.width, target.height));
+    if (animate) {
+      await resizeSettled(target.width, target.height, area.scale);
+      dockOrigin = origin;
+      dockMotion = "tucked";
+    }
+    reveal();
+    if (animate) {
+      tabMotion = null;
+      await tick();
+      await nextFrame();
+      await nextFrame();
+      releaseNote();
+    }
+  }
+
   async function dockToEdge(
     side: "left" | "right",
     pos: { x: number; y: number },
@@ -328,21 +463,50 @@
       dockWorkArea = area;
       undockedBounds = [pos.x, pos.y, size.width, size.height];
       api.setDockState(id, undockedBounds).catch(() => {});
-      dockSide = side;
-      peeking = false;
-      dockSlide = null;
       dockHint = null;
 
       const { tabW, tabH, minW, minH } = tuckedDimensions(area.scale);
       const tabX = side === "left" ? area.left : area.right - tabW;
       const tabY = Math.max(area.top + 8, Math.min(pos.y, area.bottom - tabH - 8));
-
       const win = getCurrentWindow();
+      const animate = motionOn();
+
+      if (animate) {
+        // Bring the window flush with the edge if it stopped short of it.
+        const flushX =
+          side === "left"
+            ? Math.min(pos.x, area.left)
+            : Math.max(pos.x, area.right - size.width);
+        const ms = Math.min(420, TUCK_MS + Math.abs(flushX - pos.x) / area.scale / 4);
+        clearTimeout(motionTimer);
+        dockOrigin = tabOrigin(side, tabY, { x: flushX, y: pos.y, width: size.width, height: size.height }, area);
+        dockMotion = "tucking";
+        await Promise.all([
+          pause(TUCK_MS),
+          flushX !== pos.x ? glideWindow(pos, { x: flushX, y: pos.y }, ms) : null,
+        ]);
+        dockMotion = "tucked";
+        tabMotion = "hidden";
+      }
+
+      dockSide = side;
+      peeking = false;
+      if (animate) {
+        await tick();
+        await nextFrame();
+      }
       await win.setAlwaysOnTop(true);
       await win.setMinSize(new LogicalSize(minW, minH));
       await win.setSize(new PhysicalSize(tabW, tabH));
       await win.setPosition(new PhysicalPosition(tabX, tabY));
+      if (animate) {
+        await resizeSettled(tabW, tabH, area.scale);
+        popTab();
+      }
       save();
+    } catch (e) {
+      resetMotion();
+      throw e;
     } finally {
       dockBusy = false;
     }
@@ -369,19 +533,14 @@
       const peekX = dockSide === "left" ? dockWorkArea.left : dockWorkArea.right - peekW;
       const peekY = Math.max(dockWorkArea.top, Math.min(savedY, dockWorkArea.bottom - peekH));
 
-      if (animations && !prefersReducedMotion) {
-        dockSlide = dockSide;
-      }
-      const win = getCurrentWindow();
-      await win.setMinSize(new LogicalSize(272, 160)).catch(() => {});
-      await win.setPosition(new PhysicalPosition(peekX, peekY));
-      await win.setSize(new PhysicalSize(peekW, peekH));
-      peeking = true;
+      await growFromTab({ x: peekX, y: peekY, width: peekW, height: peekH }, () => {
+        peeking = true;
+      });
       lastPeekAt = performance.now();
-      await tick();
-      await new Promise((r) => requestAnimationFrame(r));
-      dockSlide = null;
       startPeekWatcher();
+    } catch (e) {
+      resetMotion();
+      throw e;
     } finally {
       dockBusy = false;
     }
@@ -468,25 +627,46 @@
         api.setDockState(id, undockedBounds).catch(() => {});
         save();
       }
-      if (animations && !prefersReducedMotion) {
-        dockSlide = dockSide;
-        await new Promise((r) => setTimeout(r, 140));
-        if (!canTuck(true) || (await isCursorInsideWindow())) {
-          dockSlide = null;
-          return;
-        }
-      }
       const { tabW, tabH, minW, minH } = tuckedDimensions(dockWorkArea.scale);
       const tabX = dockSide === "left" ? dockWorkArea.left : dockWorkArea.right - tabW;
       const tabY = Math.max(
         dockWorkArea.top + 8,
         Math.min(undockedBounds[1], dockWorkArea.bottom - tabH - 8),
       );
+      const animate = motionOn();
+      if (animate) {
+        const [pos, size] = await Promise.all([win.outerPosition(), win.innerSize()]);
+        clearTimeout(motionTimer);
+        dockOrigin = tabOrigin(
+          dockSide,
+          tabY,
+          { x: pos.x, y: pos.y, width: size.width, height: size.height },
+          dockWorkArea,
+        );
+        dockMotion = "tucking";
+        await pause(TUCK_MS);
+        if (!canTuck(true) || (await isCursorInsideWindow())) {
+          releaseNote();
+          return;
+        }
+        dockMotion = "tucked";
+        tabMotion = "hidden";
+      }
       peeking = false;
-      dockSlide = null;
+      if (animate) {
+        await tick();
+        await nextFrame();
+      }
       await win.setMinSize(new LogicalSize(minW, minH)).catch(() => {});
       await win.setSize(new PhysicalSize(tabW, tabH));
       await win.setPosition(new PhysicalPosition(tabX, tabY));
+      if (animate) {
+        await resizeSettled(tabW, tabH, dockWorkArea.scale);
+        popTab();
+      }
+    } catch (e) {
+      resetMotion();
+      throw e;
     } finally {
       dockBusy = false;
       if (dockSide && peeking && !closing) {
@@ -508,31 +688,51 @@
     dockBusy = true;
     try {
       const win = getCurrentWindow();
-      await win.setMinSize(new LogicalSize(272, 160)).catch(() => {});
+      let target: Rect | null = null;
       if (drop && undockedBounds) {
         const [, , pw, ph] = undockedBounds;
-        const nx = Math.max(drop.area.left + 16, Math.min(drop.x, drop.area.right - pw - 16));
-        const ny = Math.max(drop.area.top + 16, Math.min(drop.y, drop.area.bottom - ph - 16));
-        await win.setSize(new PhysicalSize(pw, ph));
-        await win.setPosition(new PhysicalPosition(nx, ny));
+        target = {
+          x: Math.max(drop.area.left + 16, Math.min(drop.x, drop.area.right - pw - 16)),
+          y: Math.max(drop.area.top + 16, Math.min(drop.y, drop.area.bottom - ph - 16)),
+          width: pw,
+          height: ph,
+        };
       } else if (nudgeInward && dockSide && undockedBounds && dockWorkArea) {
         const [, py, pw, ph] = undockedBounds;
         const nudge = Math.round(48 * dockWorkArea.scale);
-        const nx =
-          dockSide === "left" ? dockWorkArea.left + nudge : dockWorkArea.right - pw - nudge;
-        const ny = Math.max(dockWorkArea.top, Math.min(py, dockWorkArea.bottom - ph));
-        await win.setSize(new PhysicalSize(pw, ph));
-        await win.setPosition(new PhysicalPosition(nx, ny));
+        target = {
+          x: dockSide === "left" ? dockWorkArea.left + nudge : dockWorkArea.right - pw - nudge,
+          y: Math.max(dockWorkArea.top, Math.min(py, dockWorkArea.bottom - ph)),
+          width: pw,
+          height: ph,
+        };
+      }
+      if (target && !peeking) {
+        await growFromTab(target, () => {
+          dockSide = null;
+        });
+      } else {
+        await win.setMinSize(new LogicalSize(272, 160)).catch(() => {});
+        if (target) {
+          await win.setSize(new PhysicalSize(target.width, target.height));
+          if (motionOn()) {
+            await glideWindow(await win.outerPosition(), target, 200);
+          } else {
+            await win.setPosition(new PhysicalPosition(target.x, target.y));
+          }
+        }
       }
       await win.setAlwaysOnTop(alwaysOnTopSetting).catch(() => {});
       dockSide = null;
       peeking = false;
-      dockSlide = null;
       dockHint = null;
       undockedBounds = null;
       dockWorkArea = null;
       api.setDockState(id, null).catch(() => {});
       save();
+    } catch (e) {
+      resetMotion();
+      throw e;
     } finally {
       dockBusy = false;
     }
@@ -577,7 +777,6 @@
           undockedBounds = [savedBounds[0], savedBounds[1], safeW, safeH];
           dockSide = savedSide;
           peeking = false;
-          dockSlide = null;
           dockHint = null;
           await api.setDockState(id, undockedBounds).catch(() => {});
 
@@ -675,6 +874,7 @@
     })();
 
     return () => {
+      clearTimeout(motionTimer);
       unlistenSettings?.();
       unlistenMoved?.();
       unlistenClose?.();
@@ -973,11 +1173,13 @@
   data-animations={animations}
   data-rolled-up={rolledUp}
   data-dock-tucked={dockSide !== null && !peeking}
-  data-dock-slide={dockSlide ?? undefined}
+  data-dock-motion={dockMotion ?? undefined}
   data-dock-hint={dockHint ?? undefined}
   style:--c-body={palette.body}
   style:--c-bar={palette.bar}
   style:--c-ink={palette.ink}
+  style:--dock-x={dockOrigin ? `${dockOrigin.x}px` : undefined}
+  style:--dock-y={dockOrigin ? `${dockOrigin.y}px` : undefined}
   onpointerenter={() => {
     if (dockSide && peeking) outsideSince = null;
   }}
@@ -988,6 +1190,7 @@
       class="dock-tab"
       data-side={dockSide}
       data-sticker-tab={sticker !== "none"}
+      data-motion={tabMotion ?? undefined}
       title={tabLabel}
       aria-label="Open docked note: {tabLabel}"
       onpointerdown={onTabPointerDown}
