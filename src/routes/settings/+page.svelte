@@ -42,6 +42,11 @@
   let alwaysOnTop = $state(false);
   let animations = $state(true);
   let launchAtLogin = $state(false);
+  let checkUpdates = $state(true);
+  let update = $state<api.UpdateStatus | null>(null);
+  let updatePhase = $state<"idle" | "checking" | "installing">("idle");
+  let updatePercent = $state<number | null>(null);
+  let updateMessage = $state("");
   let newNoteShortcut = $state(DEFAULT_SHORTCUT);
   let recording = $state(false);
   let shortcutError = $state("");
@@ -53,6 +58,8 @@
 
   onMount(() => {
     let unlisten: (() => void) | undefined;
+    let unlistenUpdate: (() => void) | undefined;
+    let unlistenProgress: (() => void) | undefined;
 
     (async () => {
       const s = await api.getSettings();
@@ -62,6 +69,8 @@
       alwaysOnTop = s.always_on_top;
       animations = s.animations;
       launchAtLogin = s.launch_at_login;
+      checkUpdates = s.check_updates;
+      update = await api.updateStatus().catch(() => null);
       newNoteShortcut = s.new_note_shortcut || DEFAULT_SHORTCUT;
       loaded = true;
 
@@ -71,13 +80,49 @@
           newNoteShortcut = event.payload.new_note_shortcut;
         }
       });
+      unlistenUpdate = await listen<api.UpdateStatus>("update-status", (event) => {
+        update = event.payload;
+        if (updatePhase === "idle") updateMessage = "";
+      });
+      unlistenProgress = await listen<number | null>("update-progress", (event) => {
+        updatePercent = event.payload;
+      });
     })();
 
     return () => {
       clearTimeout(fontSaveTimer);
       unlisten?.();
+      unlistenUpdate?.();
+      unlistenProgress?.();
     };
   });
+
+  async function checkForUpdate() {
+    if (updatePhase !== "idle") return;
+    updatePhase = "checking";
+    updateMessage = "";
+    try {
+      update = await api.checkForUpdate();
+      if (!update.available) updateMessage = "You have the latest version.";
+    } catch {
+      updateMessage = "Couldn't check for updates. Are you online?";
+    } finally {
+      updatePhase = "idle";
+    }
+  }
+
+  async function installUpdate() {
+    if (updatePhase !== "idle") return;
+    updatePhase = "installing";
+    updatePercent = null;
+    updateMessage = "";
+    try {
+      await api.installUpdate();
+    } catch {
+      updateMessage = "The update didn't install. Nothing has changed, so you can try again.";
+      updatePhase = "idle";
+    }
+  }
 
   function scheduleFontSave() {
     clearTimeout(fontSaveTimer);
@@ -107,6 +152,7 @@
         animations,
         launch_at_login: launchAtLogin,
         new_note_shortcut: newNoteShortcut,
+        check_updates: checkUpdates,
       });
       return true;
     } catch (err) {
@@ -391,6 +437,76 @@
       </div>
     </div>
   </section>
+
+  {#if update?.supported}
+    <section class="flex flex-col gap-2">
+      <h2 class="px-1 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">Updates</h2>
+      <div
+        class="flex flex-col divide-y divide-zinc-800/80 rounded-xl border border-zinc-800 bg-zinc-900/70"
+      >
+        <div class="flex items-center justify-between gap-4 px-4 py-3">
+          <div class="min-w-0">
+            <div class="text-sm font-medium text-zinc-100">
+              {update.available ? `Stiq ${update.available} is ready` : `Stiq ${update.current}`}
+            </div>
+            <div class="text-xs whitespace-pre-line text-zinc-400" aria-live="polite">
+              {#if updateMessage}
+                {updateMessage}
+              {:else if updatePhase === "installing"}
+                Stiq will close and reopen by itself. Your notes are safe.
+              {:else if update.available}
+                {update.notes ?? `You have ${update.current}.`}
+              {:else}
+                Updates install only when you say so
+              {/if}
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={updatePhase !== "idle"}
+            onclick={update.available ? installUpdate : checkForUpdate}
+            class="shrink-0 cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold tabular-nums transition-colors disabled:cursor-default disabled:opacity-70 {update.available
+              ? 'bg-[#F5C84B] text-zinc-950 hover:bg-[#ffd766]'
+              : 'border border-zinc-700 bg-zinc-800 text-zinc-200 hover:border-zinc-500'}"
+          >
+            {#if updatePhase === "checking"}
+              Checking…
+            {:else if updatePhase === "installing"}
+              {updatePercent === null ? "Updating…" : `Updating ${updatePercent}%`}
+            {:else}
+              {update.available ? "Update now" : "Check now"}
+            {/if}
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 px-4 py-3">
+          <div class="min-w-0">
+            <div class="text-sm font-medium text-zinc-100">Check for updates daily</div>
+            <div class="text-xs text-zinc-400">Only asks for the latest version number. Your notes never leave your PC.</div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={checkUpdates}
+            aria-label="Check for updates daily"
+            onclick={() => {
+              checkUpdates = !checkUpdates;
+              save();
+            }}
+            class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors {checkUpdates
+              ? 'bg-[#F5C84B]'
+              : 'bg-zinc-700'}"
+          >
+            <span
+              class="size-4 rounded-full bg-zinc-950 shadow-xs transition-transform {checkUpdates
+                ? 'translate-x-4'
+                : 'translate-x-0'}"
+            ></span>
+          </button>
+        </div>
+      </div>
+    </section>
+  {/if}
 
   <section class="flex flex-col gap-2">
     <h2 class="px-1 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">Shortcut</h2>

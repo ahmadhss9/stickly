@@ -39,7 +39,7 @@
 - **Smart live scratchpad**: Type `[] ` or click the title-bar checklist icon (`Ctrl+Enter`) for clickable checklists (plus a quick checklist drawer in the bottom bar), and end any calculation with `=` (e.g. `450 * 1.12 =`, `$1,200 - 10% =`) to evaluate inline with `Tab` or one-click insert & copy.
 - **Smooth window motion**: Flicker-free open/close transitions and double-click title-bar roll-up, respecting `prefers-reduced-motion` and the in-app **Animations** setting.
 - **Color emoji support**: Color emoji font stack across all themes plus a built-in title-bar emoji picker.
-- **100% offline & crash-safe**: Zero accounts, zero telemetry, zero network requests. Notes and settings persist locally using atomic temp-file-and-rename writes.
+- **Offline-first & crash-safe**: Zero accounts, zero telemetry. The only thing Stiq looks up is whether a new version is out, and you can turn that off. Notes and settings persist locally using atomic temp-file-and-rename writes.
 
 ## Stiq Pro
 

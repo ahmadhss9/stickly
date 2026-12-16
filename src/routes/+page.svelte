@@ -8,11 +8,13 @@
     currentMonitor,
     cursorPosition,
     getCurrentWindow,
+    primaryMonitor,
   } from "@tauri-apps/api/window";
   import { COLORS, DEFAULT_COLOR, resolveColor, tone, type ColorName } from "$lib/theme/colors";
   import { DEFAULT_THEME, THEMES, resolveTheme, type ThemeName, type ThemeSpec } from "$lib/theme/registry";
   import { DEFAULT_STICKER, resolveSticker, type StickerName } from "$lib/theme/stickers";
   import { morph } from "$lib/utils/morph";
+  import { tabTip } from "$lib/utils/tabTip";
   import CozySticker from "$lib/components/ui/CozySticker.svelte";
   import SmartBar from "$lib/components/note/SmartBar.svelte";
   import TitleBar from "$lib/components/note/TitleBar.svelte";
@@ -91,13 +93,12 @@
   const palette = $derived(COLORS[color]);
   const themeSpec = $derived<ThemeSpec>(THEMES[theme]);
   const isTransparent = $derived(themeSpec.transparent);
-  const tabLabel = $derived(
-    text
-      .split(/\r?\n/)
-      .find((line) => line.trim())
-      ?.trim()
-      .slice(0, 40) || "Stiq note",
-  );
+  const tabLabel = $derived.by(() => {
+    const line = text.split(/\r?\n/).find((l) => l.trim())?.trim() ?? "";
+    const chars = Array.from(line.replace(/^(?:[-*]\s*)?\[[ xX]?\]\s*/, ""));
+    if (chars.length === 0) return "Stiq note";
+    return chars.length > 40 ? `${chars.slice(0, 39).join("").trimEnd()}…` : chars.join("");
+  });
 
   const prefersReducedMotion =
     typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -289,7 +290,7 @@
           dockWorkArea = area;
           const { tabW, tabH, minW, minH } = tuckedDimensions(scale);
           const tabX = nearSide === "left" ? left : right - tabW;
-          const tabY = Math.max(top + 8, Math.min(pos.y, bottom - tabH - 8));
+          const tabY = await claimTabY(nearSide, pos.y, tabH, area);
           if (undockedBounds) {
             undockedBounds[1] = tabY;
             api.setDockState(id, undockedBounds).catch(() => {});
@@ -324,6 +325,64 @@
       minW: 34,
       minH: 84,
     };
+  }
+
+  // Where this note's sticker goes: at the wanted height, or beside the stickers already there.
+  async function claimTabY(
+    side: "left" | "right",
+    wantY: number,
+    tabH: number,
+    area: NonNullable<typeof dockWorkArea>,
+  ) {
+    const top = area.top + 8;
+    const bottom = area.bottom - 8;
+    const clamped = Math.round(Math.max(top, Math.min(wantY, bottom - tabH)));
+    const y = await api
+      .claimTabSlot(id, {
+        edge: side === "left" ? area.left : area.right,
+        y: clamped,
+        height: tabH,
+        gap: Math.round(6 * area.scale),
+        top,
+        bottom,
+      })
+      .catch(() => clamped);
+    // Remember a sidestep, so stickers keep their order after a restart.
+    if (y !== clamped && undockedBounds) {
+      undockedBounds = [undockedBounds[0], y, undockedBounds[2], undockedBounds[3]];
+      api.setDockState(id, undockedBounds).catch(() => {});
+    }
+    return y;
+  }
+
+  // A monitor was unplugged or resized, or the taskbar moved: put the sticker back on the edge.
+  async function followDisplays() {
+    if (!dockSide || dockBusy || closing || userDragging || !undockedBounds) return;
+    dockBusy = true;
+    try {
+      const win = getCurrentWindow();
+      const mon = (await currentMonitor().catch(() => null)) ?? (await primaryMonitor());
+      if (!mon) return;
+      const left = mon.workArea.position.x;
+      const top = mon.workArea.position.y;
+      const area = {
+        left,
+        right: left + mon.workArea.size.width,
+        top,
+        bottom: top + mon.workArea.size.height,
+        scale: mon.scaleFactor,
+      };
+      dockWorkArea = area;
+      if (peeking) return;
+      const { tabW, tabH, minW, minH } = tuckedDimensions(area.scale);
+      const tabY = await claimTabY(dockSide, undockedBounds[1], tabH, area);
+      const tabX = dockSide === "left" ? area.left : area.right - tabW;
+      await win.setMinSize(new LogicalSize(minW, minH)).catch(() => {});
+      await win.setSize(new PhysicalSize(tabW, tabH));
+      await win.setPosition(new PhysicalPosition(tabX, tabY));
+    } finally {
+      dockBusy = false;
+    }
   }
 
   type Rect = { x: number; y: number; width: number; height: number };
@@ -467,7 +526,7 @@
 
       const { tabW, tabH, minW, minH } = tuckedDimensions(area.scale);
       const tabX = side === "left" ? area.left : area.right - tabW;
-      const tabY = Math.max(area.top + 8, Math.min(pos.y, area.bottom - tabH - 8));
+      const tabY = await claimTabY(side, pos.y, tabH, area);
       const win = getCurrentWindow();
       const animate = motionOn();
 
@@ -629,10 +688,7 @@
       }
       const { tabW, tabH, minW, minH } = tuckedDimensions(dockWorkArea.scale);
       const tabX = dockSide === "left" ? dockWorkArea.left : dockWorkArea.right - tabW;
-      const tabY = Math.max(
-        dockWorkArea.top + 8,
-        Math.min(undockedBounds[1], dockWorkArea.bottom - tabH - 8),
-      );
+      const tabY = await claimTabY(dockSide, undockedBounds[1], tabH, dockWorkArea);
       const animate = motionOn();
       if (animate) {
         const [pos, size] = await Promise.all([win.outerPosition(), win.innerSize()]);
@@ -688,6 +744,11 @@
     dockBusy = true;
     try {
       const win = getCurrentWindow();
+      if (peeking && undockedBounds) {
+        // The open note is already full size, and may have been resized since it opened.
+        const size = await win.innerSize();
+        undockedBounds = [undockedBounds[0], undockedBounds[1], size.width, size.height];
+      }
       let target: Rect | null = null;
       if (drop && undockedBounds) {
         const [, , pw, ph] = undockedBounds;
@@ -714,7 +775,6 @@
       } else {
         await win.setMinSize(new LogicalSize(272, 160)).catch(() => {});
         if (target) {
-          await win.setSize(new PhysicalSize(target.width, target.height));
           if (motionOn()) {
             await glideWindow(await win.outerPosition(), target, 200);
           } else {
@@ -742,6 +802,8 @@
     let unlistenSettings: (() => void) | undefined;
     let unlistenMoved: (() => void) | undefined;
     let unlistenClose: (() => void) | undefined;
+    let unlistenDisplays: (() => void) | undefined;
+    let unlistenFlush: (() => void) | undefined;
 
     (async () => {
       try {
@@ -782,7 +844,7 @@
 
           const { tabW, tabH, minW, minH } = tuckedDimensions(scale);
           const tabX = savedSide === "left" ? left : right - tabW;
-          const tabY = Math.max(top + 8, Math.min(savedBounds[1], bottom - tabH - 8));
+          const tabY = await claimTabY(savedSide, savedBounds[1], tabH, dockWorkArea);
           await win.setAlwaysOnTop(true).catch(() => {});
           await win.setMinSize(new LogicalSize(minW, minH)).catch(() => {});
           await win.setSize(new PhysicalSize(tabW, tabH)).catch(() => {});
@@ -867,6 +929,13 @@
             await save().catch(() => {});
           }
         });
+
+        unlistenDisplays = await listen("displays-changed", () => followDisplays());
+
+        unlistenFlush = await listen("flush-note", async () => {
+          if (timer) await save().catch(() => {});
+          await api.noteFlushed().catch(() => {});
+        });
       } catch {
         phase = "idle";
         await getCurrentWindow().show().catch(() => {});
@@ -878,6 +947,8 @@
       unlistenSettings?.();
       unlistenMoved?.();
       unlistenClose?.();
+      unlistenDisplays?.();
+      unlistenFlush?.();
       stopDragWatcher();
       stopPeekWatcher();
     };
@@ -890,6 +961,7 @@
 
   async function save() {
     clearTimeout(timer);
+    timer = undefined;
     await api.saveNote(id, {
       text,
       color,
@@ -1191,7 +1263,7 @@
       data-side={dockSide}
       data-sticker-tab={sticker !== "none"}
       data-motion={tabMotion ?? undefined}
-      title={tabLabel}
+      use:tabTip={{ side: dockSide, text: tabLabel }}
       aria-label="Open docked note: {tabLabel}"
       onpointerdown={onTabPointerDown}
       onclick={() => {

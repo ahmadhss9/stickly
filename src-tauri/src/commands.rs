@@ -5,7 +5,7 @@ use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
 use crate::{
     shortcut::parse_shortcut,
-    state::{AppState, Note, Settings},
+    state::{free_slot, AppState, Note, Settings, TabSlot, TabTip},
     storage::{note_file, read_settings, valid_id, write_note, write_settings},
     windows::{attach_note_focus_listener, create_note, MIN_NOTE_HEIGHT, MIN_NOTE_WIDTH},
 };
@@ -191,6 +191,9 @@ pub fn set_dock_state(
             }
             None => {
                 map.remove(&label);
+                if let Ok(mut slots) = app.state::<AppState>().tab_slots.lock() {
+                    slots.remove(&label);
+                }
             }
         }
     }
@@ -198,6 +201,43 @@ pub fn set_dock_state(
         let _ = win.set_skip_taskbar(bounds.is_some());
     }
     Ok(())
+}
+
+/// Reserves room on a screen edge for a note's sticker so stickers never cover each other. Returns
+/// the y position to use.
+#[tauri::command]
+pub fn claim_tab_slot(
+    app: AppHandle,
+    id: String,
+    edge: i32,
+    y: i32,
+    height: i32,
+    gap: i32,
+    top: i32,
+    bottom: i32,
+) -> Result<i32, String> {
+    if !valid_id(&id) {
+        return Err("invalid note id".into());
+    }
+    let label = format!("note-{id}");
+    let state = app.state::<AppState>();
+    let mut slots = state.tab_slots.lock().map_err(|e| e.to_string())?;
+    let taken: Vec<TabSlot> = slots
+        .iter()
+        .filter(|(other, slot)| **other != label && slot.edge == edge)
+        .map(|(_, slot)| *slot)
+        .collect();
+    let y = free_slot(y, height, gap, top, bottom, &taken);
+    slots.insert(label, TabSlot { edge, y, height });
+    Ok(y)
+}
+
+/// A note reports that its latest text is on disk.
+#[tauri::command]
+pub fn note_flushed(app: AppHandle, window: tauri::WebviewWindow) {
+    if let Ok(mut pending) = app.state::<AppState>().pending_flush.lock() {
+        pending.remove(window.label());
+    }
 }
 
 #[tauri::command]
@@ -217,7 +257,61 @@ pub fn delete_note(app: AppHandle, id: String) -> Result<(), String> {
     if let Ok(mut set) = state.focus_on_reveal.lock() {
         set.remove(&label);
     }
+    if let Ok(mut map) = state.tab_slots.lock() {
+        map.remove(&label);
+    }
     Ok(())
+}
+
+#[tauri::command]
+pub async fn show_tab_tip(
+    app: AppHandle,
+    window: tauri::WebviewWindow,
+    side: String,
+    text: String,
+    width: f64,
+) -> Result<(), String> {
+    let tip = TabTip {
+        owner: window.label().to_string(),
+        side,
+        text,
+    };
+    if let Ok(mut guard) = app.state::<AppState>().tab_tip.lock() {
+        *guard = Some(tip.clone());
+    }
+    crate::windows::show_tip_window(&app, &window, &tip.side, width.clamp(24.0, 480.0))
+        .map_err(|e| e.to_string())?;
+    let _ = app.emit_to("tip", "tab-tip", Some(tip));
+    Ok(())
+}
+
+/// Only the sticker that owns the label may hide it, so a late leave from one sticker can't close
+/// the label of the next.
+#[tauri::command]
+pub async fn hide_tab_tip(app: AppHandle, window: tauri::WebviewWindow) {
+    if let Ok(mut guard) = app.state::<AppState>().tab_tip.lock() {
+        if guard.as_ref().map(|t| t.owner.as_str()) != Some(window.label()) {
+            return;
+        }
+        *guard = None;
+    }
+    let _ = app.emit_to("tip", "tab-tip", None::<TabTip>);
+}
+
+/// Called by the label itself after it has faded out. `expired` is set when it timed out on its own.
+#[tauri::command]
+pub fn tab_tip_faded(app: AppHandle, expired: bool) -> Result<(), String> {
+    if expired {
+        if let Ok(mut guard) = app.state::<AppState>().tab_tip.lock() {
+            *guard = None;
+        }
+    }
+    crate::windows::hide_tip_window(&app).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn current_tab_tip(app: AppHandle) -> Option<TabTip> {
+    app.state::<AppState>().tab_tip.lock().ok().and_then(|g| g.clone())
 }
 
 #[cfg(windows)]

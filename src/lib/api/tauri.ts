@@ -17,6 +17,7 @@ export type Settings = {
   animations: boolean;
   launch_at_login: boolean;
   new_note_shortcut: string;
+  check_updates: boolean;
 };
 
 export function getSettings(): Promise<Settings> {
@@ -31,11 +32,31 @@ export const loadNote = (id: string) => invoke<Note>("load_note", { id });
 export const saveNote = (id: string, note: Note) => invoke<void>("save_note", { id, note });
 export const newNote = () => invoke<void>("new_note");
 export const reopenNote = (id: string) => invoke<void>("reopen_note", { id });
+export type TabTip = { owner: string; side: "left" | "right"; text: string };
+export const showTabTip = (side: "left" | "right", text: string, width: number) =>
+  invoke<void>("show_tab_tip", { side, text, width });
+export const hideTabTip = () => invoke<void>("hide_tab_tip");
+export const tabTipFaded = (expired: boolean) => invoke<void>("tab_tip_faded", { expired });
+export const currentTabTip = () => invoke<TabTip | null>("current_tab_tip");
 export const revealNote = () => invoke<void>("reveal_note");
 export const setRollupState = (id: string, expanded: [number, number] | null) =>
   invoke<void>("set_rollup_state", { id, expanded });
 export const setDockState = (id: string, bounds: [number, number, number, number] | null) =>
   invoke<void>("set_dock_state", { id, bounds });
+export const claimTabSlot = (
+  id: string,
+  slot: { edge: number; y: number; height: number; gap: number; top: number; bottom: number },
+) => invoke<number>("claim_tab_slot", { id, ...slot });
+export type UpdateStatus = {
+  supported: boolean;
+  current: string;
+  available: string | null;
+  notes: string | null;
+};
+export const updateStatus = () => invoke<UpdateStatus>("update_status");
+export const checkForUpdate = () => invoke<UpdateStatus>("check_for_update");
+export const installUpdate = () => invoke<void>("install_update");
+export const noteFlushed = () => invoke<void>("note_flushed");
 export const deleteNote = (id: string) => invoke<void>("delete_note", { id });
 export const isLeftMouseDown = () => invoke<boolean>("is_left_mouse_down");
 

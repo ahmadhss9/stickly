@@ -1,5 +1,5 @@
 use tauri::{
-    AppHandle, LogicalSize, Manager, PhysicalPosition, PhysicalSize, WebviewUrl,
+    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, PhysicalSize, WebviewUrl,
     WebviewWindowBuilder,
 };
 
@@ -10,6 +10,7 @@ use crate::{
 
 pub const MIN_NOTE_WIDTH: f64 = 272.0;
 pub const MIN_NOTE_HEIGHT: f64 = 160.0;
+const TIP_HEIGHT: f64 = 44.0;
 
 fn clamp_to_available_monitors(app: &AppHandle, x: i32, y: i32, w: u32, h: u32) -> (i32, i32) {
     let Ok(monitors) = app.available_monitors() else {
@@ -160,6 +161,90 @@ pub fn open_settings_window(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Shows or hides the label while the app the user is typing in keeps the focus.
+#[cfg(windows)]
+fn set_tip_shown(win: &tauri::WebviewWindow, shown: bool) {
+    use std::ffi::c_void;
+    const SW_HIDE: i32 = 0;
+    const SW_SHOWNA: i32 = 8;
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn ShowWindow(hwnd: *mut c_void, cmd_show: i32) -> i32;
+    }
+    let cmd = if shown { SW_SHOWNA } else { SW_HIDE };
+    if let Ok(hwnd) = win.hwnd() {
+        unsafe {
+            ShowWindow(hwnd.0 as *mut c_void, cmd);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn set_tip_shown(win: &tauri::WebviewWindow, shown: bool) {
+    let _ = if shown { win.show() } else { win.hide() };
+}
+
+/// Places the sticker label beside a docked tab. It lives in its own window because the tab's window
+/// is only as big as the sticker. It never takes focus or mouse input.
+pub fn show_tip_window(
+    app: &AppHandle,
+    tab: &tauri::WebviewWindow,
+    side: &str,
+    width: f64,
+) -> tauri::Result<()> {
+    let tip = match app.get_webview_window("tip") {
+        Some(existing) => existing,
+        None => {
+            let win = WebviewWindowBuilder::new(app, "tip", WebviewUrl::App("tip/".into()))
+                .title("Stiq")
+                .inner_size(width, TIP_HEIGHT)
+                .resizable(false)
+                .decorations(false)
+                .transparent(true)
+                .shadow(false)
+                .always_on_top(true)
+                .skip_taskbar(true)
+                .focusable(false)
+                .focused(false)
+                .visible(false)
+                .build()?;
+            win.set_ignore_cursor_events(true)?;
+            win
+        }
+    };
+    let scale = tab.scale_factor()?;
+    let pos = tab.outer_position()?;
+    let size = tab.inner_size()?;
+    let w = (width * scale).round() as i32;
+    let h = (TIP_HEIGHT * scale).round() as i32;
+    let x = if side == "left" {
+        pos.x + size.width as i32
+    } else {
+        pos.x - w
+    };
+    let y = pos.y + (size.height as i32 - h) / 2;
+    tip.set_position(PhysicalPosition::new(x, y))?;
+    tip.set_size(PhysicalSize::new(w as u32, h as u32))?;
+    // A plain show() would take focus from whatever the user is typing in.
+    app.run_on_main_thread(move || set_tip_shown(&tip, true))
+}
+
+/// Hides the label once its fade is done, unless another sticker has claimed it meanwhile.
+pub fn hide_tip_window(app: &AppHandle) -> tauri::Result<()> {
+    let handle = app.clone();
+    app.run_on_main_thread(move || {
+        let in_use = handle
+            .state::<AppState>()
+            .tab_tip
+            .lock()
+            .map(|g| g.is_some())
+            .unwrap_or(false);
+        if let (false, Some(tip)) = (in_use, handle.get_webview_window("tip")) {
+            set_tip_shown(&tip, false);
+        }
+    })
+}
+
 pub fn create_note(app: &AppHandle) -> Result<(), String> {
     let id = new_id();
     let settings = read_settings(app);
@@ -181,6 +266,62 @@ pub fn show_all_notes(app: &AppHandle) {
             let _ = open_note_window(app, &id, true);
         }
     }
+}
+
+/// Asks every open note to save what was just typed and waits for them, at most a second. Call it
+/// off the main thread: the notes need that thread to answer.
+pub fn flush_notes(app: &AppHandle) {
+    let labels: std::collections::HashSet<String> = app
+        .webview_windows()
+        .into_keys()
+        .filter(|label| label.starts_with("note-"))
+        .collect();
+    let state = app.state::<AppState>();
+    if let Ok(mut pending) = state.pending_flush.lock() {
+        *pending = labels;
+    }
+    let _ = app.emit("flush-note", ());
+    for _ in 0..50 {
+        if state.pending_flush.lock().map(|p| p.is_empty()).unwrap_or(true) {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+}
+
+/// Tells docked notes when a monitor is added, removed or resized, or the taskbar moves, so their
+/// stickers can go back to the edge.
+pub fn start_display_watcher(app: AppHandle) {
+    let layout = |app: &AppHandle| -> Vec<(i32, i32, u32, u32, u64)> {
+        app.available_monitors()
+            .unwrap_or_default()
+            .iter()
+            .map(|m| {
+                let area = m.work_area();
+                (
+                    area.position.x,
+                    area.position.y,
+                    area.size.width,
+                    area.size.height,
+                    m.scale_factor().to_bits(),
+                )
+            })
+            .collect()
+    };
+    std::thread::spawn(move || {
+        let mut settled = layout(&app);
+        let mut last = settled.clone();
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(1500));
+            let now = layout(&app);
+            // Screens flicker in and out while a laptop docks or wakes: act once it holds still.
+            if now == last && now != settled && !now.is_empty() {
+                settled = now.clone();
+                let _ = app.emit("displays-changed", ());
+            }
+            last = now;
+        }
+    });
 }
 
 pub fn restore_transient_windows(app: &AppHandle) {
