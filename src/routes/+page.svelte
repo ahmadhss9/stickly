@@ -14,7 +14,7 @@
   import { DEFAULT_THEME, THEMES, resolveTheme, type ThemeName, type ThemeSpec } from "$lib/theme/registry";
   import { DEFAULT_STICKER, resolveSticker, type StickerName } from "$lib/theme/stickers";
   import { morph } from "$lib/utils/morph";
-  import { playRelease, readySound, setSound } from "$lib/utils/sound";
+  import { playPull, playSnap, readySound, setSound } from "$lib/utils/sound";
   import { tabTip } from "$lib/utils/tabTip";
   import CozySticker from "$lib/components/ui/CozySticker.svelte";
   import SmartBar from "$lib/components/note/SmartBar.svelte";
@@ -56,8 +56,6 @@
   let dockOrigin = $state<{ x: number; y: number } | null>(null);
   let tabMotion = $state<"press" | "hidden" | "pop" | null>(null);
   let dockHint = $state<"left" | "right" | null>(null);
-  /** The edge a dragged note is being held by, docked or not. */
-  let heldBy: "left" | "right" | null = null;
 
   let rolling = false;
   let closing = false;
@@ -154,18 +152,10 @@
     return null;
   }
 
-  /** Plays the release sound the moment a dragged note leaves an edge. */
-  function holdBy(side: "left" | "right" | null) {
-    if (side && !heldBy) void readySound();
-    else if (!side && heldBy) void playRelease(heldBy);
-    heldBy = side;
-  }
-
   function beginDrag() {
     userDragging = true;
     dockHint = null;
-    heldBy = null;
-    if (dockSide) holdBy(dockSide);
+    void readySound();
     dragStartedAt = performance.now();
     dragStartPos = null;
     getCurrentWindow()
@@ -203,7 +193,7 @@
     const now = performance.now();
     if (now - lastHintCheck < 45) return;
     lastHintCheck = now;
-    if (!userDragging || rolledUp || dockBusy || closing) {
+    if (!userDragging || dockSide || rolledUp || dockBusy || closing) {
       dockHint = null;
       return;
     }
@@ -214,13 +204,13 @@
       win.innerSize(),
       cursorPosition(),
     ]);
-    if (!monitor || !userDragging) {
+    if (!monitor || !userDragging || dockSide) {
       dockHint = null;
       return;
     }
     const hint = detectEdge(monitor, pos, size, cursor);
-    holdBy(hint);
-    dockHint = dockSide ? null : hint;
+    if (hint && hint !== dockHint) void playPull(hint);
+    dockHint = hint;
   }
 
   function onTabPointerDown(e: PointerEvent) {
@@ -287,7 +277,6 @@
       const movedAway =
         dockSide === "left" ? pos.x > left + detachPx : pos.x + size.width < right - detachPx;
       if (movedAway) {
-        holdBy(null);
         await undock(false);
       } else if (undockedBounds && movedEnough) {
         undockedBounds[1] = pos.y;
@@ -315,12 +304,12 @@
           await win.setSize(new PhysicalSize(tabW, tabH));
           if (motionOn()) await glideWindow(pos, { x: tabX, y: tabY }, 160);
           else await win.setPosition(new PhysicalPosition(tabX, tabY));
+          void playSnap(nearSide);
           save();
         } finally {
           dockBusy = false;
         }
       } else {
-        holdBy(null);
         await undock(true, { x: pos.x, y: pos.y, area });
       }
     }
@@ -578,6 +567,7 @@
         await resizeSettled(tabW, tabH, area.scale);
         popTab();
       }
+      void playSnap(side);
       save();
     } catch (e) {
       resetMotion();

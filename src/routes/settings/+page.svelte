@@ -3,7 +3,7 @@
   import { listen } from "@tauri-apps/api/event";
   import { COLORS, resolveColor, tone, type ColorName } from "$lib/theme/colors";
   import { THEMES, resolveTheme, type ThemeName } from "$lib/theme/registry";
-  import { playRelease, setSound } from "$lib/utils/sound";
+  import { playSnap, setSound } from "$lib/utils/sound";
   import { tooltip } from "$lib/utils/tooltip";
   import Button from "$lib/components/ui/Button.svelte";
   import Icon from "$lib/components/ui/Icon.svelte";
@@ -191,7 +191,7 @@
   async function flipSounds(on: boolean) {
     await flip("sounds", on);
     setSound(sounds);
-    void playRelease();
+    void playSnap();
   }
 
   /** Saves everything; a failure is reported at the control named by `where`. */
@@ -419,7 +419,7 @@
     <Row title="Animations" error={errors.animations}>
       <Switch label="Animations" checked={animations} onchange={(v) => flip("animations", v)} />
     </Row>
-    <Row title="Sound" hint="When a note pulls away from an edge" error={errors.sounds}>
+    <Row title="Sound" hint="When a note sticks to an edge" error={errors.sounds}>
       <Switch label="Sound" checked={sounds} onchange={flipSounds} />
     </Row>
   </Section>
