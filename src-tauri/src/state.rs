@@ -93,6 +93,7 @@ pub struct Settings {
     pub launch_at_login: bool,
     pub new_note_shortcut: String,
     pub check_updates: bool,
+    pub sounds: bool,
 }
 
 impl Default for Settings {
@@ -106,6 +107,7 @@ impl Default for Settings {
             launch_at_login: false,
             new_note_shortcut: DEFAULT_SHORTCUT.into(),
             check_updates: true,
+            sounds: true,
         }
     }
 }

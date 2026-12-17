@@ -18,6 +18,7 @@ export type Settings = {
   launch_at_login: boolean;
   new_note_shortcut: string;
   check_updates: boolean;
+  sounds: boolean;
 };
 
 export function getSettings(): Promise<Settings> {

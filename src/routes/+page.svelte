@@ -14,6 +14,7 @@
   import { DEFAULT_THEME, THEMES, resolveTheme, type ThemeName, type ThemeSpec } from "$lib/theme/registry";
   import { DEFAULT_STICKER, resolveSticker, type StickerName } from "$lib/theme/stickers";
   import { morph } from "$lib/utils/morph";
+  import { playRelease, readySound, setSound } from "$lib/utils/sound";
   import { tabTip } from "$lib/utils/tabTip";
   import CozySticker from "$lib/components/ui/CozySticker.svelte";
   import SmartBar from "$lib/components/note/SmartBar.svelte";
@@ -206,7 +207,10 @@
       dockHint = null;
       return;
     }
-    dockHint = detectEdge(monitor, pos, size, cursor);
+    const hint = detectEdge(monitor, pos, size, cursor);
+    if (hint && !dockHint) void readySound();
+    else if (!hint && dockHint) void playRelease(dockHint);
+    dockHint = hint;
   }
 
   function onTabPointerDown(e: PointerEvent) {
@@ -815,6 +819,7 @@
         fontSize = s.font_size;
         animations = s.animations;
         alwaysOnTopSetting = s.always_on_top;
+        setSound(s.sounds);
 
         const savedSide =
           note.dock_side === "left" || note.dock_side === "right" ? note.dock_side : null;
@@ -914,6 +919,7 @@
           fontSize = event.payload.font_size;
           animations = event.payload.animations;
           alwaysOnTopSetting = event.payload.always_on_top;
+          setSound(event.payload.sounds);
           if (dockSide) {
             getCurrentWindow().setAlwaysOnTop(true).catch(() => {});
           }

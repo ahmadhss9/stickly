@@ -3,6 +3,7 @@
   import { listen } from "@tauri-apps/api/event";
   import { COLORS, resolveColor, tone, type ColorName } from "$lib/theme/colors";
   import { THEMES, resolveTheme, type ThemeName } from "$lib/theme/registry";
+  import { playRelease, setSound } from "$lib/utils/sound";
   import { tooltip } from "$lib/utils/tooltip";
   import Button from "$lib/components/ui/Button.svelte";
   import Icon from "$lib/components/ui/Icon.svelte";
@@ -49,6 +50,7 @@
   let animations = $state(true);
   let launchAtLogin = $state(false);
   let checkUpdates = $state(true);
+  let sounds = $state(true);
   let update = $state<api.UpdateStatus | null>(null);
   let updatePhase = $state<"idle" | "checking" | "installing">("idle");
   let updatePercent = $state<number | null>(null);
@@ -88,6 +90,8 @@
       animations = s.animations;
       launchAtLogin = s.launch_at_login;
       checkUpdates = s.check_updates;
+      sounds = s.sounds;
+      setSound(sounds);
       update = await api.updateStatus().catch(() => null);
       newNoteShortcut = s.new_note_shortcut || DEFAULT_SHORTCUT;
       loaded = true;
@@ -170,17 +174,24 @@
   }
 
   async function flip(
-    which: "alwaysOnTop" | "animations" | "launchAtLogin" | "checkUpdates",
+    which: "alwaysOnTop" | "animations" | "sounds" | "launchAtLogin" | "checkUpdates",
     on: boolean,
   ) {
     const set = (v: boolean) => {
       if (which === "alwaysOnTop") alwaysOnTop = v;
       else if (which === "animations") animations = v;
+      else if (which === "sounds") sounds = v;
       else if (which === "launchAtLogin") launchAtLogin = v;
       else checkUpdates = v;
     };
     set(on);
     if (!(await save(which))) set(!on);
+  }
+
+  async function flipSounds(on: boolean) {
+    await flip("sounds", on);
+    setSound(sounds);
+    void playRelease();
   }
 
   /** Saves everything; a failure is reported at the control named by `where`. */
@@ -197,6 +208,7 @@
         launch_at_login: launchAtLogin,
         new_note_shortcut: newNoteShortcut,
         check_updates: checkUpdates,
+        sounds,
       });
       return true;
     } catch (err) {
@@ -406,6 +418,9 @@
     </Row>
     <Row title="Animations" error={errors.animations}>
       <Switch label="Animations" checked={animations} onchange={(v) => flip("animations", v)} />
+    </Row>
+    <Row title="Sound" hint="When a note pulls away from an edge" error={errors.sounds}>
+      <Switch label="Sound" checked={sounds} onchange={flipSounds} />
     </Row>
   </Section>
 
