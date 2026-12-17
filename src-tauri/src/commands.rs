@@ -399,3 +399,11 @@ pub fn set_settings(app: AppHandle, mut settings: Settings) -> Result<(), String
     app.emit("settings-changed", &settings)
         .map_err(|e| e.to_string())
 }
+
+#[tauri::command]
+pub async fn open_pro_page(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener()
+        .open_url("https://stiqnotes.com/#pricing", None::<&str>)
+        .map_err(|e| e.to_string())
+}
