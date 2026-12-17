@@ -1,33 +1,40 @@
+/* A painted night. The scene is 760px wide, so wide notes simply reveal more of the valley. */
 .note[data-theme="eve"] {
   --ink: #f3f6ff;
-  --night: color-mix(in srgb, var(--c-bar) 16%, #0c1730);
+  --night: color-mix(in srgb, var(--c-bar) 5%, #0b1531);
 
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='150' viewBox='0 0 180 150'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='14' cy='18' r='1' opacity='0.6'/%3E%3Ccircle cx='46' cy='52' r='0.8' opacity='0.4'/%3E%3Ccircle cx='78' cy='14' r='1.2' opacity='0.7'/%3E%3Ccircle cx='112' cy='40' r='0.8' opacity='0.45'/%3E%3Ccircle cx='150' cy='22' r='1' opacity='0.6'/%3E%3Ccircle cx='168' cy='66' r='1.1' opacity='0.5'/%3E%3Ccircle cx='26' cy='92' r='1' opacity='0.45'/%3E%3Ccircle cx='62' cy='112' r='0.8' opacity='0.4'/%3E%3Ccircle cx='98' cy='84' r='1' opacity='0.5'/%3E%3Ccircle cx='136' cy='108' r='1.1' opacity='0.45'/%3E%3Ccircle cx='160' cy='134' r='0.8' opacity='0.4'/%3E%3Ccircle cx='8' cy='136' r='0.9' opacity='0.4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 180px 150px,
-    linear-gradient(180deg, var(--night) 0%, color-mix(in srgb, var(--night) 72%, #40639f) 100%);
+    url("./eve/sky.webp") center top / 760px 520px,
+    radial-gradient(
+      120% 150px at 50% calc(100% - 46px),
+      color-mix(in srgb, var(--c-bar) 9%, rgb(84 124 204 / 0.5)) 0%,
+      transparent 100%
+    ),
+    linear-gradient(180deg, var(--night) 0%, color-mix(in srgb, var(--night) 62%, #2b4a86) 100%);
   color: var(--ink);
   border-radius: 8px;
 }
 
 .note[data-theme="eve"] > .bar {
-  background: color-mix(in srgb, var(--night) 92%, white);
+  background: color-mix(in srgb, var(--night) 70%, transparent);
 }
 
-/* The village keeps its own strip, so text never runs over the snow. */
+/* The cabin keeps its own strip, so text never runs over the snow. */
 .note[data-theme="eve"] > .body {
-  margin-bottom: 46px;
+  margin-bottom: 58px;
   padding: 10px 14px 4px;
   caret-color: #ffd571;
+  text-shadow: 0 1px 2px rgb(6 12 30 / 0.7);
 }
 
 .note[data-theme="eve"]::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 56px;
+  height: 132px;
   z-index: 0;
   pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='56' viewBox='0 0 260 56'%3E%3Cpath d='M0 34C40 20 80 22 124 33S222 46 260 34V56H0Z' fill='%238fa8cf'/%3E%3Cg fill='%231f3a3a'%3E%3Cpath d='M34 12l4.5 10.1h-1.7l4.5 11.0h-14.4l4.5 -11.0h-1.7z'/%3E%3Cpath d='M50 21l3.2 7.1h-1.2l3.2 7.8h-10.2l3.2 -7.8h-1.2z'/%3E%3Cpath d='M206 10l4.8 10.9h-1.9l4.8 12.0h-15.6l4.8 -12.0h-1.9z'/%3E%3Cpath d='M224 20l3.3 7.6h-1.3l3.3 8.3h-10.8l3.3 -8.3h-1.3z'/%3E%3Cpath d='M190 24l2.6 5.9h-1.0l2.6 6.4h-8.4l2.6 -6.4h-1.0z'/%3E%3C/g%3E%3Cg%3E%3Cpath d='M117 42V29l12-9 12 9v13z' fill='%234a3040'/%3E%3Cpath d='M113 31l16-13 16 13-2 2.5-14-11-14 11z' fill='%23f4f8ff'/%3E%3Crect x='135' y='17' width='4' height='8' fill='%234a3040'/%3E%3Crect x='121' y='31' width='5.5' height='6' rx='.8' fill='%23ffd571'/%3E%3Crect x='131.5' y='31' width='5.5' height='6' rx='.8' fill='%23ffd571'/%3E%3Ccircle cx='129' cy='35' r='17' fill='%23ffc95a' opacity='.16'/%3E%3C/g%3E%3Cpath d='M0 44C40 36 90 38 136 42S224 51 260 44V56H0Z' fill='%23eef4ff'/%3E%3C/svg%3E") center bottom / 260px 56px repeat-x;
+  background: url("./eve/scene.webp") center bottom / 760px 132px repeat-x;
 }
 
 .note[data-rolled-up="true"][data-theme="eve"] > .body {
