@@ -56,6 +56,8 @@
   let dockOrigin = $state<{ x: number; y: number } | null>(null);
   let tabMotion = $state<"press" | "hidden" | "pop" | null>(null);
   let dockHint = $state<"left" | "right" | null>(null);
+  /** The edge a dragged note is being held by, docked or not. */
+  let heldBy: "left" | "right" | null = null;
 
   let rolling = false;
   let closing = false;
@@ -152,9 +154,18 @@
     return null;
   }
 
+  /** Plays the release sound the moment a dragged note leaves an edge. */
+  function holdBy(side: "left" | "right" | null) {
+    if (side && !heldBy) void readySound();
+    else if (!side && heldBy) void playRelease(heldBy);
+    heldBy = side;
+  }
+
   function beginDrag() {
     userDragging = true;
     dockHint = null;
+    heldBy = null;
+    if (dockSide) holdBy(dockSide);
     dragStartedAt = performance.now();
     dragStartPos = null;
     getCurrentWindow()
@@ -192,7 +203,7 @@
     const now = performance.now();
     if (now - lastHintCheck < 45) return;
     lastHintCheck = now;
-    if (!userDragging || dockSide || rolledUp || dockBusy || closing) {
+    if (!userDragging || rolledUp || dockBusy || closing) {
       dockHint = null;
       return;
     }
@@ -203,14 +214,13 @@
       win.innerSize(),
       cursorPosition(),
     ]);
-    if (!monitor || !userDragging || dockSide) {
+    if (!monitor || !userDragging) {
       dockHint = null;
       return;
     }
     const hint = detectEdge(monitor, pos, size, cursor);
-    if (hint && !dockHint) void readySound();
-    else if (!hint && dockHint) void playRelease(dockHint);
-    dockHint = hint;
+    holdBy(hint);
+    dockHint = dockSide ? null : hint;
   }
 
   function onTabPointerDown(e: PointerEvent) {
@@ -277,6 +287,7 @@
       const movedAway =
         dockSide === "left" ? pos.x > left + detachPx : pos.x + size.width < right - detachPx;
       if (movedAway) {
+        holdBy(null);
         await undock(false);
       } else if (undockedBounds && movedEnough) {
         undockedBounds[1] = pos.y;
@@ -309,6 +320,7 @@
           dockBusy = false;
         }
       } else {
+        holdBy(null);
         await undock(true, { x: pos.x, y: pos.y, area });
       }
     }

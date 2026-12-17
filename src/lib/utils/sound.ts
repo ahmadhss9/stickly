@@ -1,9 +1,11 @@
 /**
- * Stiq's one sound: a soft drop when a dragged note escapes the edge that was pulling on it.
+ * Stiq's one sound: a soft drop when a dragged note leaves the edge it was held by.
  * Made on the spot with Web Audio, so there is no file to load or license.
  */
 
-const GAIN = 0.08;
+/** Loud enough for laptop speakers with the PC at a third of its volume. */
+const GAIN = 0.34;
+const LENGTH = 0.2;
 /** Let go of the speakers after this, so headphones and laptops can sleep. */
 const IDLE_MS = 8000;
 
@@ -34,23 +36,32 @@ export async function playRelease(side: "left" | "right" | null = null): Promise
   const asked = performance.now();
   if (!enabled || asked - lastPlayed < 180) return;
   lastPlayed = asked;
+  const asleep = ctx?.state !== "running";
   await readySound();
   // Late is worse than silent.
   if (!ctx || ctx.state !== "running" || performance.now() - asked > 250) return;
 
-  const t = ctx.currentTime + 0.005;
+  // Speakers that were asleep swallow the first moment.
+  const t = ctx.currentTime + (asleep ? 0.08 : 0.005);
   const pitch = 0.97 + Math.random() * 0.06;
-  const osc = ctx.createOscillator();
-  const amp = ctx.createGain();
   const pan = ctx.createStereoPanner();
-  osc.frequency.setValueAtTime(400 * pitch, t);
-  osc.frequency.exponentialRampToValueAtTime(270 * pitch, t + 0.096);
-  amp.gain.setValueAtTime(0.0001, t);
-  amp.gain.exponentialRampToValueAtTime(GAIN, t + 0.02);
-  amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
   pan.pan.value = side === "left" ? -0.3 : side === "right" ? 0.3 : 0;
-  osc.connect(amp).connect(pan).connect(ctx.destination);
-  osc.start(t);
-  osc.stop(t + 0.13);
-  osc.onended = () => pan.disconnect();
+  pan.connect(ctx.destination);
+  // The quiet octave on top is what small speakers can actually reproduce.
+  for (const [octave, gain] of [
+    [1, GAIN],
+    [2, GAIN * 0.28],
+  ]) {
+    const osc = ctx.createOscillator();
+    const amp = ctx.createGain();
+    osc.frequency.setValueAtTime(400 * octave * pitch, t);
+    osc.frequency.exponentialRampToValueAtTime(270 * octave * pitch, t + LENGTH * 0.7);
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(gain, t + 0.012);
+    amp.gain.setTargetAtTime(0, t + 0.04, LENGTH / 5);
+    osc.connect(amp).connect(pan);
+    osc.start(t);
+    osc.stop(t + LENGTH + 0.1);
+    if (octave === 1) osc.onended = () => pan.disconnect();
+  }
 }
