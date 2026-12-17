@@ -7,7 +7,7 @@
     <a href="LICENSE"><img src="https://img.shields.io/github/license/yaji33/stiq?style=flat&color=555555" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/platform-Windows%2011-0078d4?style=flat" alt="Windows 11" />
     <img src="https://img.shields.io/badge/Tauri%20v2-Rust%20%2B%20Svelte%205-24c8db?style=flat" alt="Tauri v2 Rust + Svelte 5" />
-    <img src="https://img.shields.io/badge/offline--first-100%25%20local-4c9a63?style=flat" alt="100% offline" />
+    <img src="https://img.shields.io/badge/offline--first-notes%20stay%20local-4c9a63?style=flat" alt="Offline-first, notes stay local" />
   </p>
 </div>
 
