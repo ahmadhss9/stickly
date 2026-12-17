@@ -61,3 +61,5 @@ export const noteFlushed = () => invoke<void>("note_flushed");
 export const deleteNote = (id: string) => invoke<void>("delete_note", { id });
 export const isLeftMouseDown = () => invoke<boolean>("is_left_mouse_down");
 
+/** Opens the Stiq Pro section of the website in the browser. */
+export const openProPage = () => invoke<void>("open_pro_page");

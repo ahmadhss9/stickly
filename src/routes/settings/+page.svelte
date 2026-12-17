@@ -484,7 +484,10 @@
         {/if}
       </Row>
     {/if}
-    </Section>
+    <Row title="Stiq Pro" hint="More themes, stickers and app pinning">
+      <Button label="See Stiq Pro on the website" onclick={() => void api.openProPage().catch(() => {})}>See Pro</Button>
+    </Row>
+  </Section>
 </main>
 
 <style>
