@@ -50,14 +50,37 @@ body {
   background: transparent;
 }
 
-.stage[data-dock-slide="left"] {
-  opacity: 0.15;
-  transform: translateX(-22px);
+/* Tuck: the note shrinks into its edge tab, then the tab pops out. Opening runs it backwards. */
+.stage[data-dock-motion] {
+  transform-origin: var(--dock-x, 50%) var(--dock-y, 50%);
+  will-change: transform, opacity;
 }
 
-.stage[data-dock-slide="right"] {
-  opacity: 0.15;
-  transform: translateX(22px);
+.stage[data-dock-motion="tucking"],
+.stage[data-dock-motion="tucked"] {
+  opacity: 0;
+  transform: scale(0.12);
+  pointer-events: none;
+}
+
+.stage[data-dock-motion="tucking"] {
+  transition:
+    transform 240ms cubic-bezier(0.55, 0, 0.8, 0.35),
+    opacity 45ms linear 195ms;
+}
+
+.stage[data-dock-motion="tucked"] {
+  transition: none;
+}
+
+.stage[data-phase="idle"][data-dock-tucked="true"] {
+  transition: none;
+}
+
+.stage[data-dock-motion="opening"] {
+  transition:
+    transform 320ms cubic-bezier(0.2, 1.1, 0.3, 1),
+    opacity 70ms linear;
 }
 
 .stage[data-dock-hint="left"]::after,
@@ -151,6 +174,58 @@ body {
 
 .dock-tab[data-sticker-tab="true"][data-side="left"]:hover {
   transform: translateX(5px);
+}
+
+.stage .dock-tab[data-side][data-motion="press"],
+.stage .dock-tab[data-side][data-motion="hidden"] {
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    transform 80ms ease-in,
+    opacity 80ms ease-in;
+}
+
+.stage .dock-tab[data-side][data-motion="hidden"] {
+  transition: none;
+}
+
+.dock-tab[data-motion="pop"] {
+  animation: dock-tab-pop 340ms both;
+}
+
+.dock-tab[data-side="left"] {
+  --tab-from: -70%;
+  --tab-over: 5px;
+  transform-origin: left center;
+}
+
+.dock-tab[data-side="right"] {
+  --tab-from: 70%;
+  --tab-over: -5px;
+  transform-origin: right center;
+}
+
+@keyframes dock-tab-pop {
+  0% {
+    opacity: 0;
+    transform: translateX(var(--tab-from)) scale(0.7);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  25% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(var(--tab-over)) scale(1.07);
+    animation-timing-function: ease-in-out;
+  }
+  76% {
+    transform: translateX(0) scale(0.98);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .note {

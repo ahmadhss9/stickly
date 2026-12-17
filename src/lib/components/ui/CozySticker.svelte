@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { CozyStickerName } from "$lib/theme/stickers";
+  import MemeSticker, { isMeme } from "./MemeSticker.svelte";
+  import FestiveSticker, { isFestive } from "./FestiveSticker.svelte";
 
   let {
     name,
@@ -72,6 +74,10 @@
     <circle cx="39" cy="35.1" r="0.55" fill="#ffffff" />
     <!-- Cheerful smile -->
     <path d="M27.5 39.5 Q32 43.8 36.5 39.5" fill="none" stroke="#3e2a12" stroke-width="2.1" stroke-linecap="round" />
+  {:else if isMeme(name)}
+    <MemeSticker {name} outline={outlineColor} {outlineWidth} {outlineTransform} />
+  {:else if isFestive(name)}
+    <FestiveSticker {name} outline={outlineColor} {outlineWidth} {outlineTransform} />
   {:else}
     <!-- Vinyl die-cut border -->
     <g transform={outlineTransform} fill={outlineColor} stroke={outlineColor} stroke-width={outlineWidth} stroke-linejoin="round" stroke-linecap="round">

@@ -9,6 +9,9 @@
 @import "./lib/theme/styles/washi.css";
 @import "./lib/theme/styles/pin.css";
 @import "./lib/theme/styles/torn.css";
+@import "./lib/theme/styles/eve.css";
+@import "./lib/theme/styles/lights.css";
+@import "./lib/theme/styles/wrap.css";
 @import "./lib/theme/styles/stickers.css";
 
 html,
@@ -91,6 +94,33 @@ body {
   opacity: 0;
   transform: translateY(-2px);
   transition: opacity 110ms ease, transform 110ms ease;
+}
+
+/* The same label beside an edge sticker, alone in its own window. */
+.tab-tip-stage {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 100vh;
+  padding: 0 10px;
+}
+
+.tab-tip-stage[data-side="right"] {
+  justify-content: flex-end;
+}
+
+.stiq-tooltip.tab-tip {
+  position: static;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.tab-tip-stage[data-side="left"] .tab-tip[data-visible="false"] {
+  transform: translateX(-4px);
+}
+
+.tab-tip-stage[data-side="right"] .tab-tip[data-visible="false"] {
+  transform: translateX(4px);
 }
 
 .stiq-tooltip[data-visible="true"] {

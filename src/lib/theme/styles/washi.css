@@ -2,6 +2,7 @@
   --ink: var(--c-ink);
 
   position: relative;
+  overflow: visible;
   background: var(--c-body);
   color: var(--ink);
   border-radius: 3px;
@@ -35,6 +36,7 @@
 }
 
 .note[data-theme="washi"] .bar {
+  border-radius: 3px 3px 0 0;
   background: color-mix(in srgb, var(--c-bar) 55%, transparent);
   padding-top: 4px;
 }
@@ -42,4 +44,8 @@
 .note[data-theme="washi"] .body {
   padding: 10px 14px 14px;
   color: var(--ink);
+}
+
+.note.mini[data-theme="washi"]::before {
+  top: 0;
 }

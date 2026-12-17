@@ -1,7 +1,7 @@
 <script lang="ts">
   import { scale } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
-  import { THEMES, type ThemeName } from "$lib/theme/registry";
+  import { THEMES, bySeason, type ThemeName, type ThemeSpec } from "$lib/theme/registry";
   import { tone, type ColorName } from "$lib/theme/colors";
   import { portal } from "$lib/utils/portal";
   import { tooltip } from "$lib/utils/tooltip";
@@ -19,6 +19,11 @@
     animations?: boolean;
     onpick: (name: ThemeName) => void;
   } = $props();
+
+  const ORDERED = bySeason(
+    Object.keys(THEMES) as ThemeName[],
+    (name) => (THEMES[name] as ThemeSpec).holiday === true,
+  );
 
   let open = $state(false);
   let root: HTMLDivElement | undefined = $state();
@@ -84,12 +89,12 @@
     <div
       use:portal
       bind:this={menu}
-      class="picker-scroll absolute z-30 grid w-max grid-cols-[repeat(3,3.25rem)] gap-x-1.5 gap-y-2 overflow-y-auto rounded-lg border border-black/10 bg-white/95 p-2 font-['Segoe_UI',sans-serif] shadow-lg"
+      class="picker-scroll absolute z-30 grid w-max grid-cols-[repeat(3,3.25rem)] gap-x-1.5 gap-y-2 overflow-x-hidden overflow-y-auto rounded-lg border border-black/10 bg-white/95 p-2 font-['Segoe_UI',sans-serif] shadow-lg"
       style={popStyle}
       transition:scale={{ duration, start: 0.92, easing: cubicOut }}
       role="menu"
     >
-      {#each Object.keys(THEMES) as ThemeName[] as name (name)}
+      {#each ORDERED as name (name)}
         <button
           class="flex cursor-pointer flex-col items-center gap-1 border-0 bg-transparent p-0"
           onclick={() => pick(name)}
@@ -111,7 +116,7 @@
               {/if}
             </span>
           </span>
-          <span class="text-[10px] leading-none text-neutral-700">{THEMES[name].label}</span>
+          <span class="w-[3.25rem] truncate text-center text-[10px] leading-tight text-neutral-700">{THEMES[name].label}</span>
         </button>
       {/each}
     </div>

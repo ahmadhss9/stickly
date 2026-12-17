@@ -1,0 +1,47 @@
+/* A painted night. The scene is 760px wide, so wide notes simply reveal more of the valley. */
+.note[data-theme="eve"] {
+  --ink: #f3f6ff;
+  --night: color-mix(in srgb, var(--c-bar) 5%, #0b1531);
+
+  background:
+    url("./eve/sky.webp") center top / 760px 520px,
+    radial-gradient(
+      120% 150px at 50% calc(100% - 46px),
+      color-mix(in srgb, var(--c-bar) 9%, rgb(84 124 204 / 0.5)) 0%,
+      transparent 100%
+    ),
+    linear-gradient(180deg, var(--night) 0%, color-mix(in srgb, var(--night) 62%, #2b4a86) 100%);
+  color: var(--ink);
+  border-radius: 8px;
+}
+
+.note[data-theme="eve"] > .bar {
+  background: color-mix(in srgb, var(--night) 70%, transparent);
+}
+
+/* The cabin keeps its own strip, so text never runs over the snow. */
+.note[data-theme="eve"] > .body {
+  margin-bottom: 58px;
+  padding: 10px 14px 4px;
+  caret-color: #ffd571;
+  text-shadow: 0 1px 2px rgb(6 12 30 / 0.7);
+}
+
+.note[data-theme="eve"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 132px;
+  z-index: 0;
+  pointer-events: none;
+  background: url("./eve/scene.webp") center bottom / 760px 132px repeat-x;
+}
+
+.note[data-rolled-up="true"][data-theme="eve"] > .body {
+  margin-bottom: 0;
+}
+
+.note[data-rolled-up="true"][data-theme="eve"]::after,
+.note[data-rolled-up="true"][data-theme="wrap"]::before {
+  opacity: 0;
+}

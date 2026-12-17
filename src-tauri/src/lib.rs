@@ -4,6 +4,7 @@ mod single_instance;
 mod state;
 mod storage;
 mod tray;
+mod update;
 mod windows;
 
 use std::fs;
@@ -27,6 +28,7 @@ pub fn run() {
 
     tauri::Builder::default()
         .manage(AppState::default())
+        .manage(update::UpdateState::default())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
@@ -35,6 +37,7 @@ pub fn run() {
         .plugin(
             WindowStateBuilder::default()
                 .with_state_flags(StateFlags::POSITION | StateFlags::SIZE)
+                .with_denylist(&["settings", "tip"])
                 .build(),
         )
         .plugin(
@@ -108,7 +111,9 @@ pub fn run() {
             }
 
             tray::setup_tray(app)?;
-            single_instance::spawn_activation_listener(instance_guard, handle);
+            update::setup(&handle)?;
+            single_instance::spawn_activation_listener(instance_guard, handle.clone());
+            windows::start_display_watcher(handle);
 
             Ok(())
         })
@@ -120,10 +125,19 @@ pub fn run() {
             commands::reveal_note,
             commands::set_rollup_state,
             commands::set_dock_state,
+            commands::claim_tab_slot,
+            commands::note_flushed,
+            commands::show_tab_tip,
+            commands::hide_tab_tip,
+            commands::current_tab_tip,
+            commands::tab_tip_faded,
             commands::delete_note,
             commands::get_settings,
             commands::set_settings,
-            commands::is_left_mouse_down
+            commands::is_left_mouse_down,
+            update::update_status,
+            update::check_for_update,
+            update::install_update
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

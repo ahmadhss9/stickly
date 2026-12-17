@@ -8,7 +8,9 @@ use tauri_plugin_autostart::ManagerExt;
 use crate::{
     state::AppState,
     storage::{read_settings, write_settings},
-    windows::{create_note, open_settings_window, restore_transient_windows, show_all_notes},
+    windows::{
+        create_note, flush_notes, open_settings_window, restore_transient_windows, show_all_notes,
+    },
 };
 
 pub fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
@@ -30,6 +32,7 @@ pub fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
     let quit_i = MenuItem::with_id(app, "quit", "Quit Stiq", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&new_i, &show_i, &autostart_i, &settings_i, &quit_i])?;
 
+    crate::update::remember_tray_menu(app.handle(), &menu);
     let mut tray = TrayIconBuilder::new();
     if let Some(icon) = app.default_window_icon() {
         tray = tray.icon(icon.clone());
@@ -72,15 +75,19 @@ pub fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
                     }
                 }
             }
-            "settings" => {
+            "settings" | "update" => {
                 let app = app.clone();
                 tauri::async_runtime::spawn(async move {
                     let _ = open_settings_window(&app);
                 });
             }
             "quit" => {
-                restore_transient_windows(app);
-                app.exit(0);
+                let app = app.clone();
+                std::thread::spawn(move || {
+                    flush_notes(&app);
+                    restore_transient_windows(&app);
+                    app.exit(0);
+                });
             }
             _ => {}
         })

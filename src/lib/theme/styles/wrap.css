@@ -1,0 +1,58 @@
+.note[data-theme="wrap"] {
+  overflow: visible;
+  background: var(--c-body);
+  color: var(--ink);
+  border-radius: 3px;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.2),
+    0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* Printed paper, faint enough to read over. */
+.note[data-theme="wrap"]::before {
+  content: "";
+  position: absolute;
+  inset: 33px 0 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  background: var(--c-ink);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M12 5l1.5 4.5L18 11l-4.5 1.5L12 17l-1.5-4.5L6 11l4.5-1.5zM36 29l1.5 4.5L42 35l-4.5 1.5L36 41l-1.5-4.5L30 35l4.5-1.5z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 48px 48px;
+}
+
+.note[data-theme="wrap"]::after {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 50px;
+  height: 20px;
+  transform: translateX(-50%);
+  z-index: 5;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='24' viewBox='0 0 60 24'%3E%3Cg stroke='%237a1519' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M28 14C22 1 4-1 4 11s14 14 24 6z' fill='%23d8383c'/%3E%3Cpath d='M32 14C38 1 56-1 56 11s-14 14-24 6z' fill='%23d8383c'/%3E%3Crect x='24' y='9.5' width='12' height='11.5' rx='3.6' fill='%23e85652'/%3E%3C/g%3E%3Cpath d='M10 10c3-3 9-1 13 4M50 10c-3-3-9-1-13 4' fill='none' stroke='%23ff9d95' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}
+
+/* The title bar is the ribbon, with its buttons clear of the bow. */
+.note[data-theme="wrap"] > .bar {
+  --ink: #fff6ec;
+
+  height: 33px;
+  box-sizing: border-box;
+  padding-top: 5px;
+  color: var(--ink);
+  border-radius: 3px 3px 0 0;
+  background:
+    linear-gradient(#f3cf7a, #f3cf7a) 0 2px / 100% 1px no-repeat,
+    linear-gradient(#f3cf7a, #f3cf7a) 0 calc(100% - 2px) / 100% 1px no-repeat,
+    linear-gradient(180deg, #cf3438, #a91f26);
+}
+
+.note[data-theme="wrap"] > .body {
+  padding: 12px 14px 14px;
+}
+
+.note.mini[data-theme="wrap"]::after {
+  top: 0;
+}
