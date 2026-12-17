@@ -46,7 +46,7 @@
 Looking for more themes, custom stickers, or app-aware workflows? Try the interactive demo and explore **Stiq Pro** at [stiqnotes.vercel.app](https://stiqnotes.vercel.app):
 
 - **15 Extra Themes**: Minimalist (*Swiss Grid*, *E-Ink Matte*, *Linen Card*), Tech (*IDE Buffer*, *PCB Trace*, *Telemetry HUD*), and Craft (*Frosted Glass*, *Origami Fold*, *Holo Foil*, *Neon Sign*, *Pixel Retro*, *Thermal Receipt*, *Cassette J-Card*, *Riso Print*, *Notebook*).
-- **34 Built-In Stickers + Custom Uploads**: Cozy pets & sleek bezel stickers (*Terminal Prompt*, *Matte Vinyl*, *Sleepy Fox*, *Boba Bear*, and more) plus PNG, JPG, WebP, and SVG uploads.
+- **42 Built-In Stickers + Custom Uploads**: Cozy pets & sleek bezel stickers (*Terminal Prompt*, *Matte Vinyl*, *Sleepy Fox*, *Boba Bear*, and more) plus PNG, JPG, WebP, and SVG uploads.
 - **App & Browser Tab Pinning**: Bind cheat-sheet or reference notes to specific desktop apps or active browser tabs.
 - **Image Pasting & Power Tools**: Paste or drop screenshots onto notes, search instantly with Quick Switcher (`Ctrl+Alt+K`), recover deleted notes from Trash, and export 1-click Markdown backups.
 
