@@ -1,6 +1,6 @@
 /**
- * The two sounds of a note being magnetized: a soft pull when the edge grabs it, and a snap as it
- * turns into its sticker. Made on the spot with Web Audio, so there is no file to load or license.
+ * The two sounds of the magnetic edge: a soft pull when it grabs, opens or lets go of a note, and a
+ * snap as the note turns into its sticker or back. Made on the spot with Web Audio, so there is no file to load or license.
  */
 
 type Side = "left" | "right" | null;
@@ -30,7 +30,7 @@ export async function readySound(): Promise<void> {
   }
 }
 
-/** The edge lights up and starts pulling. */
+/** The edge grabs a note, opens it or lets it go. */
 export async function playPull(side: Side) {
   const now = performance.now();
   if (now - lastPull < 180) return;
@@ -41,7 +41,7 @@ export async function playPull(side: Side) {
   });
 }
 
-/** The note lands on the edge as its sticker. */
+/** The note becomes its sticker, or a normal note again. */
 export async function playSnap(side: Side = null) {
   await play(side, 0.9, (c, out, t, pitch) => {
     click(c, out, t);

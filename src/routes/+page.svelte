@@ -56,6 +56,8 @@
   let dockOrigin = $state<{ x: number; y: number } | null>(null);
   let tabMotion = $state<"press" | "hidden" | "pop" | null>(null);
   let dockHint = $state<"left" | "right" | null>(null);
+  /** The edge a dragged note is next to, whether or not it is docked there. */
+  let heldBy: "left" | "right" | null = null;
 
   let rolling = false;
   let closing = false;
@@ -155,6 +157,7 @@
   function beginDrag() {
     userDragging = true;
     dockHint = null;
+    heldBy = dockSide;
     void readySound();
     dragStartedAt = performance.now();
     dragStartPos = null;
@@ -193,7 +196,7 @@
     const now = performance.now();
     if (now - lastHintCheck < 45) return;
     lastHintCheck = now;
-    if (!userDragging || dockSide || rolledUp || dockBusy || closing) {
+    if (!userDragging || rolledUp || dockBusy || closing) {
       dockHint = null;
       return;
     }
@@ -204,13 +207,15 @@
       win.innerSize(),
       cursorPosition(),
     ]);
-    if (!monitor || !userDragging || dockSide) {
+    if (!monitor || !userDragging || dockBusy) {
       dockHint = null;
       return;
     }
     const hint = detectEdge(monitor, pos, size, cursor);
-    if (hint && hint !== dockHint) void playPull(hint);
-    dockHint = hint;
+    // The edge grabs a loose note, and lets go of a docked one.
+    if (hint !== heldBy && (hint || dockSide)) void playPull(hint ?? heldBy);
+    heldBy = hint;
+    dockHint = dockSide ? null : hint;
   }
 
   function onTabPointerDown(e: PointerEvent) {
@@ -598,6 +603,7 @@
       const peekX = dockSide === "left" ? dockWorkArea.left : dockWorkArea.right - peekW;
       const peekY = Math.max(dockWorkArea.top, Math.min(savedY, dockWorkArea.bottom - peekH));
 
+      void playPull(dockSide);
       await growFromTab({ x: peekX, y: peekY, width: peekW, height: peekH }, () => {
         peeking = true;
       });
@@ -748,6 +754,7 @@
     stopDragWatcher();
     stopPeekWatcher();
     dockBusy = true;
+    void playSnap(dockSide);
     try {
       const win = getCurrentWindow();
       if (peeking && undockedBounds) {

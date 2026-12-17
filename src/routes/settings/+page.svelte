@@ -419,7 +419,7 @@
     <Row title="Animations" error={errors.animations}>
       <Switch label="Animations" checked={animations} onchange={(v) => flip("animations", v)} />
     </Row>
-    <Row title="Sound" hint="When a note sticks to an edge" error={errors.sounds}>
+    <Row title="Sound" hint="For docking, opening and pulling notes away" error={errors.sounds}>
       <Switch label="Sound" checked={sounds} onchange={flipSounds} />
     </Row>
   </Section>
