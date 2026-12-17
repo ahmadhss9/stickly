@@ -90,7 +90,7 @@
     <div
       use:portal
       bind:this={menu}
-      class="picker-scroll absolute z-30 flex w-max flex-col gap-1.5 overflow-y-auto rounded-lg border border-black/10 bg-white/95 p-2 shadow-lg"
+      class="picker-scroll absolute z-30 flex w-max flex-col gap-1.5 overflow-x-hidden overflow-y-auto rounded-lg border border-black/10 bg-white/95 p-2 shadow-lg"
       style={popStyle}
       transition:scale={{ duration, start: 0.92, easing: cubicOut }}
       role="menu"

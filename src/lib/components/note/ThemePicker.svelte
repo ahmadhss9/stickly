@@ -89,7 +89,7 @@
     <div
       use:portal
       bind:this={menu}
-      class="picker-scroll absolute z-30 grid w-max grid-cols-[repeat(3,3.25rem)] gap-x-1.5 gap-y-2 overflow-y-auto rounded-lg border border-black/10 bg-white/95 p-2 font-['Segoe_UI',sans-serif] shadow-lg"
+      class="picker-scroll absolute z-30 grid w-max grid-cols-[repeat(3,3.25rem)] gap-x-1.5 gap-y-2 overflow-x-hidden overflow-y-auto rounded-lg border border-black/10 bg-white/95 p-2 font-['Segoe_UI',sans-serif] shadow-lg"
       style={popStyle}
       transition:scale={{ duration, start: 0.92, easing: cubicOut }}
       role="menu"

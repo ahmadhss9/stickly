@@ -6,7 +6,7 @@
   background: var(--c-body);
   color: var(--ink);
   border-radius: 2px;
-  transform: rotate(-0.8deg);
+  rotate: -0.8deg;
   box-shadow:
     2px 8px 18px rgba(0, 0, 0, 0.22),
     0 2px 4px rgba(0, 0, 0, 0.12);
@@ -58,6 +58,10 @@
 .note[data-theme="pin"] .body {
   padding: 10px 14px 14px;
   color: var(--ink);
+}
+
+.note.mini[data-theme="pin"] {
+  rotate: none;
 }
 
 .note.mini[data-theme="pin"]::before {
