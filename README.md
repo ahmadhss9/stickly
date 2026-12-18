@@ -43,7 +43,7 @@
 
 ## Stiq Pro
 
-Looking for more themes, custom stickers, or app-aware workflows? Try the interactive demo and explore **Stiq Pro** at [stiqnotes.vercel.app](https://stiqnotes.vercel.app):
+Looking for more themes, custom stickers, or app-aware workflows? See everything in **Stiq Pro** at [stiqnotes.com/pro](https://stiqnotes.com/pro), or try Stiq in your browser at [stiqnotes.com](https://stiqnotes.com):
 
 - **15 Extra Themes**: Minimalist (*Swiss Grid*, *E-Ink Matte*, *Linen Card*), Tech (*IDE Buffer*, *PCB Trace*, *Telemetry HUD*), and Craft (*Frosted Glass*, *Origami Fold*, *Holo Foil*, *Neon Sign*, *Pixel Retro*, *Thermal Receipt*, *Cassette J-Card*, *Riso Print*, *Notebook*).
 - **42 Built-In Stickers + Custom Uploads**: Cozy pets & sleek bezel stickers (*Terminal Prompt*, *Matte Vinyl*, *Sleepy Fox*, *Boba Bear*, and more) plus PNG, JPG, WebP, and SVG uploads.
@@ -111,6 +111,10 @@ Release artifacts are written to:
 
 - **Desktop shell:** Tauri v2, Rust (edition 2024)
 - **Frontend:** SvelteKit (Svelte 5 runes, static adapter), TypeScript, Tailwind CSS v4
+
+## Contributing
+
+Bug reports, ideas and fixes are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
