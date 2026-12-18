@@ -5,7 +5,7 @@ use tauri::{
 
 use crate::{
     state::{AppState, Note},
-    storage::{list_ids, new_id, read_settings, write_note},
+    storage::{new_id, read_settings, write_note},
 };
 
 pub const MIN_NOTE_WIDTH: f64 = 272.0;
@@ -130,7 +130,7 @@ pub fn open_note_window(app: &AppHandle, id: &str, bring_to_front: bool) -> taur
     }
     let step = (app.webview_windows().len() % 10) as f64;
     let win = WebviewWindowBuilder::new(app, &label, WebviewUrl::default())
-        .title("Stiq")
+        .title("Stickly Note")
         .inner_size(300.0, 300.0)
         .min_inner_size(MIN_NOTE_WIDTH, MIN_NOTE_HEIGHT)
         .position(120.0 + 28.0 * step, 120.0 + 28.0 * step)
@@ -153,7 +153,7 @@ pub fn open_settings_window(app: &AppHandle) -> tauri::Result<()> {
         return Ok(());
     }
     WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("settings/".into()))
-        .title("Stiq Settings")
+        .title("Stickly Settings")
         .inner_size(420.0, 620.0)
         .resizable(false)
         .maximizable(false)
@@ -196,7 +196,7 @@ pub fn show_tip_window(
         Some(existing) => existing,
         None => {
             let win = WebviewWindowBuilder::new(app, "tip", WebviewUrl::App("tip/".into()))
-                .title("Stiq")
+                .title("Stickly Note")
                 .inner_size(width, TIP_HEIGHT)
                 .resizable(false)
                 .decorations(false)
@@ -254,18 +254,23 @@ pub fn create_note(app: &AppHandle) -> Result<(), String> {
         ..Note::default()
     };
     write_note(app, &id, &note)?;
+    crate::library::notify(app);
     open_note_window(app, &id, true).map_err(|e| e.to_string())
 }
 
-pub fn show_all_notes(app: &AppHandle) {
-    if let Ok(ids) = list_ids(app) {
-        if ids.is_empty() {
-            let _ = create_note(app);
-        }
-        for id in ids {
-            let _ = open_note_window(app, &id, true);
-        }
+pub fn show_library(app: &AppHandle) -> tauri::Result<()> {
+    if let Some(window) = app.get_webview_window("library") {
+        window.unminimize()?;
+        window.show()?;
+        return window.set_focus();
     }
+    WebviewWindowBuilder::new(app, "library", WebviewUrl::App("library/".into()))
+        .title("Stickly")
+        .inner_size(1100.0, 740.0)
+        .min_inner_size(680.0, 520.0)
+        .center()
+        .build()?;
+    Ok(())
 }
 
 /// Asks every open note to save what was just typed and waits for them, at most a second. Call it

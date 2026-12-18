@@ -4,8 +4,9 @@ use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
 use crate::{
+    library::{self, Change},
     shortcut::parse_shortcut,
-    state::{free_slot, AppState, Note, Settings, TabSlot, TabTip},
+    state::{free_slot, AppState, Note, NoteStatus, Settings, TabSlot, TabTip},
     storage::{note_file, read_settings, valid_id, write_note, write_settings},
     windows::{attach_note_focus_listener, create_note, MIN_NOTE_HEIGHT, MIN_NOTE_WIDTH},
 };
@@ -25,11 +26,23 @@ pub fn save_note(app: AppHandle, id: String, mut note: Note) -> Result<(), Strin
     if note.text.len() > 1_000_000 {
         return Err("note exceeds 1 MB size limit".into());
     }
+    let state = app.state::<AppState>();
+    let lock = state.note_writes.lock().map_err(|error| error.to_string())?;
+    let stored = crate::storage::read_note(&app, &id).ok_or("Note could not be found.")?;
+    if stored.status == NoteStatus::Trashed {
+        return Ok(());
+    }
+    note.pinned = stored.pinned;
+    note.status = stored.status;
+    note.collection = stored.collection;
     if !matches!(note.dock_side.as_deref(), Some("left") | Some("right")) {
         note.dock_side = None;
         note.undocked_bounds = None;
     }
-    write_note(&app, &id, &note)
+    write_note(&app, &id, &note)?;
+    drop(lock);
+    library::notify(&app);
+    Ok(())
 }
 
 #[tauri::command]
@@ -73,7 +86,7 @@ pub async fn reopen_note(app: AppHandle, id: String) -> Result<(), String> {
             set.insert(label.clone());
         }
         let mut builder = WebviewWindowBuilder::new(&app_clone, &label, WebviewUrl::default())
-            .title("Stiq")
+            .title("Stickly Note")
             .inner_size(
                 size.map(|s| s.width.max(MIN_NOTE_WIDTH)).unwrap_or(300.0),
                 size.map(|s| s.height.max(MIN_NOTE_HEIGHT)).unwrap_or(300.0),
@@ -242,25 +255,7 @@ pub fn note_flushed(app: AppHandle, window: tauri::WebviewWindow) {
 
 #[tauri::command]
 pub fn delete_note(app: AppHandle, id: String) -> Result<(), String> {
-    let path = note_file(&app, &id)?;
-    if path.exists() {
-        fs::remove_file(&path).map_err(|e| e.to_string())?;
-    }
-    let label = format!("note-{id}");
-    let state = app.state::<AppState>();
-    if let Ok(mut map) = state.rolled_up.lock() {
-        map.remove(&label);
-    }
-    if let Ok(mut map) = state.docked_bounds.lock() {
-        map.remove(&label);
-    }
-    if let Ok(mut set) = state.focus_on_reveal.lock() {
-        set.remove(&label);
-    }
-    if let Ok(mut map) = state.tab_slots.lock() {
-        map.remove(&label);
-    }
-    Ok(())
+    library::change_note(&app, &id, Change::Move { status: NoteStatus::Trashed })
 }
 
 #[tauri::command]
@@ -397,13 +392,5 @@ pub fn set_settings(app: AppHandle, mut settings: Settings) -> Result<(), String
         }
     }
     app.emit("settings-changed", &settings)
-        .map_err(|e| e.to_string())
-}
-
-#[tauri::command]
-pub async fn open_pro_page(app: AppHandle) -> Result<(), String> {
-    use tauri_plugin_opener::OpenerExt;
-    app.opener()
-        .open_url("https://stiqnotes.com/#pricing", None::<&str>)
         .map_err(|e| e.to_string())
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { FONTS, resolveFont, type NoteFont } from "$lib/theme/fonts";
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import type { ColorName } from "$lib/theme/colors";
   import type { ThemeName } from "$lib/theme/registry";
@@ -13,6 +14,8 @@
     color,
     theme,
     sticker,
+    font,
+    onpickFont,
     animations = true,
     confirming = false,
     rolledUp = false,
@@ -34,6 +37,8 @@
     color: ColorName;
     theme: ThemeName;
     sticker: StickerName;
+    font: NoteFont;
+    onpickFont: (font: NoteFont) => void;
     animations?: boolean;
     confirming?: boolean;
     rolledUp?: boolean;
@@ -55,7 +60,7 @@
 
   function onBarMouseDown(e: MouseEvent) {
     if (e.button !== 0) return;
-    if ((e.target as HTMLElement).closest("button")) return;
+    if ((e.target as HTMLElement).closest("button, select")) return;
     if (e.detail === 2) {
       e.preventDefault();
       onrollup();
@@ -84,6 +89,12 @@
     <ThemePicker value={theme} {color} {animations} onpick={onpickTheme} />
     <EmojiPicker {animations} onpick={onpickEmoji} />
     <StickerPicker value={sticker} {animations} onpick={onpickSticker} />
+    <select class="font-picker" aria-label="Note font" title="Note font" value={font}
+      onchange={(event) => onpickFont(resolveFont(event.currentTarget.value))}>
+      {#each Object.entries(FONTS) as [key, face]}
+        <option value={key}>{face.label}</option>
+      {/each}
+    </select>
     {#if onchecklist}
       <IconButton
         icon="checklist"
@@ -110,3 +121,9 @@
     <IconButton icon="close" label="Close note" variant="danger" onclick={onclose} />
   </div>
 </div>
+
+<style>
+  .font-picker { max-width: 48px; height: 24px; border-radius: 5px; padding-inline: 2px; font-size: 11px; cursor: pointer; }
+  .font-picker:hover { background: rgb(255 255 255 / .17); }
+  .font-picker option { background: #fff9f4; color: #332a38; }
+</style>

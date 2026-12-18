@@ -1,10 +1,10 @@
 mod commands;
+mod library;
 mod shortcut;
 mod single_instance;
 mod state;
 mod storage;
 mod tray;
-mod update;
 mod windows;
 
 use std::fs;
@@ -15,9 +15,9 @@ use tauri_plugin_window_state::{Builder as WindowStateBuilder, StateFlags};
 
 use crate::{
     shortcut::{default_shortcut, parse_shortcut},
-    state::{AppState, Note},
-    storage::{list_ids, new_id, note_file, read_note, read_settings, write_note},
-    windows::{create_note, open_note_window},
+    state::AppState,
+    storage::{list_ids, new_id, note_file, read_settings},
+    windows::{create_note, show_library},
 };
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -28,8 +28,6 @@ pub fn run() {
 
     tauri::Builder::default()
         .manage(AppState::default())
-        .manage(update::UpdateState::default())
-        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             None,
@@ -65,38 +63,15 @@ pub fn run() {
         )
         .setup(move |app| {
             let handle = app.handle().clone();
-            let mut ids = list_ids(&handle)?;
+            let ids = list_ids(&handle)?;
 
             let old = handle.path().app_data_dir()?.join("note.json");
             if old.exists() && ids.is_empty() {
                 let id = new_id();
                 fs::rename(&old, note_file(&handle, &id)?)?;
-                ids.push(id);
             }
 
-            if ids.is_empty() {
-                let id = new_id();
-                write_note(&handle, &id, &Note::default())?;
-                ids.push(id);
-            }
-
-            let mut opened = 0usize;
-            for id in ids {
-                if read_note(&handle, &id).is_none() {
-                    if let Ok(corrupt_path) = note_file(&handle, &id) {
-                        let backup = corrupt_path.with_extension("json.corrupt");
-                        let _ = fs::rename(&corrupt_path, backup);
-                    }
-                    continue;
-                }
-                open_note_window(&handle, &id, false)?;
-                opened += 1;
-            }
-            if opened == 0 {
-                let id = new_id();
-                write_note(&handle, &id, &Note::default())?;
-                open_note_window(&handle, &id, false)?;
-            }
+            show_library(&handle)?;
 
             let settings = read_settings(&handle);
             let startup_shortcut =
@@ -111,13 +86,17 @@ pub fn run() {
             }
 
             tray::setup_tray(app)?;
-            update::setup(&handle)?;
             single_instance::spawn_activation_listener(instance_guard, handle.clone());
             windows::start_display_watcher(handle);
 
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            library::list_notes,
+            library::open_library_note,
+            library::create_library_note,
+            library::show_note_settings,
+            library::change_library_note,
             commands::load_note,
             commands::save_note,
             commands::new_note,
@@ -134,11 +113,7 @@ pub fn run() {
             commands::delete_note,
             commands::get_settings,
             commands::set_settings,
-            commands::is_left_mouse_down,
-            commands::open_pro_page,
-            update::update_status,
-            update::check_for_update,
-            update::install_update
+            commands::is_left_mouse_down
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

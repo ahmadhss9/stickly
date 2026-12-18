@@ -49,24 +49,15 @@
   let alwaysOnTop = $state(false);
   let animations = $state(true);
   let launchAtLogin = $state(false);
-  let checkUpdates = $state(true);
   let sounds = $state(true);
-  let update = $state<api.UpdateStatus | null>(null);
-  let updatePhase = $state<"idle" | "checking" | "installing">("idle");
-  let updatePercent = $state<number | null>(null);
-  let upToDate = $state(false);
   let newNoteShortcut = $state(DEFAULT_SHORTCUT);
   let recording = $state(false);
   // One message per control, so each shows up right where it happened.
   let errors = $state<Record<string, string>>({});
   let loaded = $state(false);
   let fontSaveTimer: ReturnType<typeof setTimeout> | undefined;
-  let upToDateTimer: ReturnType<typeof setTimeout> | undefined;
 
   const previewPalette = $derived(COLORS[defaultColor]);
-  const installText = $derived(
-    updatePercent === null || updatePercent >= 100 ? "Installing…" : `Downloading… ${updatePercent}%`,
-  );
 
   function clearError(where: string) {
     if (errors[where]) errors[where] = "";
@@ -78,8 +69,6 @@
 
   onMount(() => {
     let unlisten: (() => void) | undefined;
-    let unlistenUpdate: (() => void) | undefined;
-    let unlistenProgress: (() => void) | undefined;
 
     (async () => {
       const s = await api.getSettings();
@@ -89,10 +78,8 @@
       alwaysOnTop = s.always_on_top;
       animations = s.animations;
       launchAtLogin = s.launch_at_login;
-      checkUpdates = s.check_updates;
       sounds = s.sounds;
       setSound(sounds);
-      update = await api.updateStatus().catch(() => null);
       newNoteShortcut = s.new_note_shortcut || DEFAULT_SHORTCUT;
       loaded = true;
 
@@ -102,55 +89,13 @@
           newNoteShortcut = event.payload.new_note_shortcut;
         }
       });
-      unlistenUpdate = await listen<api.UpdateStatus>("update-status", (event) => {
-        update = event.payload;
-        if (updatePhase === "idle") clearError("update");
-      });
-      unlistenProgress = await listen<number | null>("update-progress", (event) => {
-        updatePercent = event.payload;
-      });
     })();
 
     return () => {
       clearTimeout(fontSaveTimer);
-      clearTimeout(upToDateTimer);
       unlisten?.();
-      unlistenUpdate?.();
-      unlistenProgress?.();
     };
   });
-
-  async function checkForUpdate() {
-    if (updatePhase !== "idle") return;
-    updatePhase = "checking";
-    upToDate = false;
-    clearTimeout(upToDateTimer);
-    clearError("update");
-    try {
-      update = await api.checkForUpdate();
-      if (!update.available) {
-        upToDate = true;
-        upToDateTimer = setTimeout(() => (upToDate = false), 4000);
-      }
-    } catch {
-      errors.update = "Couldn't check. Are you online?";
-    } finally {
-      updatePhase = "idle";
-    }
-  }
-
-  async function installUpdate() {
-    if (updatePhase !== "idle") return;
-    updatePhase = "installing";
-    updatePercent = null;
-    clearError("update");
-    try {
-      await api.installUpdate();
-    } catch {
-      errors.update = "Update failed. Nothing changed, so you can try again.";
-      updatePhase = "idle";
-    }
-  }
 
   function scheduleFontSave() {
     clearTimeout(fontSaveTimer);
@@ -174,15 +119,14 @@
   }
 
   async function flip(
-    which: "alwaysOnTop" | "animations" | "sounds" | "launchAtLogin" | "checkUpdates",
+    which: "alwaysOnTop" | "animations" | "sounds" | "launchAtLogin",
     on: boolean,
   ) {
     const set = (v: boolean) => {
       if (which === "alwaysOnTop") alwaysOnTop = v;
       else if (which === "animations") animations = v;
       else if (which === "sounds") sounds = v;
-      else if (which === "launchAtLogin") launchAtLogin = v;
-      else checkUpdates = v;
+      else launchAtLogin = v;
     };
     set(on);
     if (!(await save(which))) set(!on);
@@ -207,7 +151,6 @@
         animations,
         launch_at_login: launchAtLogin,
         new_note_shortcut: newNoteShortcut,
-        check_updates: checkUpdates,
         sounds,
       });
       return true;
@@ -309,27 +252,8 @@
 <main
   class="settings-scroll flex h-screen flex-col gap-5 overflow-y-auto bg-zinc-950 p-4 pb-6 text-zinc-100 select-none"
 >
-  <h1 class="sr-only">Stiq Settings</h1>
+  <h1 class="sr-only">Stickly Settings</h1>
 
-  {#if update?.available}
-    <section class="rounded-xl border border-[#F5C84B]/40 bg-[#F5C84B]/8 px-4 py-3">
-      <div class="flex items-center justify-between gap-4">
-        <div class="min-w-0">
-          <h2 class="text-[13px] leading-5 font-medium text-zinc-50">Stiq {update.available} is ready</h2>
-          <p class="text-xs text-zinc-300" aria-live="polite">
-            {updatePhase === "installing" ? installText : "Stiq will reopen by itself."}
-          </p>
-        </div>
-        <Button variant="primary" busy={updatePhase === "installing"} onclick={installUpdate}>
-          Update
-        </Button>
-      </div>
-      {#if update.notes && updatePhase !== "installing"}
-        <p class="mt-2 text-xs leading-relaxed whitespace-pre-line text-zinc-400">{update.notes}</p>
-      {/if}
-      {#if errors.update}<Problem text={errors.update} />{/if}
-    </section>
-  {/if}
 
   <Section title="New notes">
     <div class="flex items-start justify-between gap-4 px-4 py-3">
@@ -463,29 +387,6 @@
   <Section title="App">
     <Row title="Launch at login" error={errors.launchAtLogin}>
       <Switch label="Launch at login" checked={launchAtLogin} onchange={(v) => flip("launchAtLogin", v)} />
-    </Row>
-    {#if update?.supported}
-      <Row title="Check for updates daily" hint="Never sends your notes" error={errors.checkUpdates}>
-        <Switch
-          label="Check for updates daily"
-          checked={checkUpdates}
-          onchange={(v) => flip("checkUpdates", v)}
-        />
-      </Row>
-    {/if}
-    {#if update}
-      <Row
-        title={`Stiq ${update.current}`}
-        hint={upToDate ? "Up to date" : null}
-        error={update.available ? undefined : errors.update}
-      >
-        {#if update.supported && !update.available}
-          <Button busy={updatePhase === "checking"} done={upToDate} onclick={checkForUpdate}>Check now</Button>
-        {/if}
-      </Row>
-    {/if}
-    <Row title="Stiq Pro" hint="More themes, stickers and app pinning">
-      <Button label="See Stiq Pro on the website" onclick={() => void api.openProPage().catch(() => {})}>See Pro</Button>
     </Row>
   </Section>
 </main>

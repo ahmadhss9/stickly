@@ -1,7 +1,7 @@
 .note[data-theme="index"] {
   --rule: rgb(70 120 200 / 0.4);
   --margin: rgb(210 70 70 / 0.6);
-  font-family: Cambria, Georgia, var(--font-emoji), serif;
+  font-family: var(--personal-font, Cambria, Georgia, var(--font-emoji), serif);
   border-radius: 2px;
 }
 

@@ -39,7 +39,7 @@
 
 .note[data-theme="terminal"] .body {
   padding: 12px 14px;
-  font-family: "Cascadia Mono", "Consolas", "Courier New", var(--font-emoji), monospace;
+  font-family: var(--personal-font, "Cascadia Mono", "Consolas", "Courier New", var(--font-emoji), monospace);
   font-size: var(--font-size, 15px);
   line-height: 1.55;
   color: var(--phosphor);

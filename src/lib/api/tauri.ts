@@ -5,6 +5,7 @@ export type Note = {
   color: string;
   theme: string;
   sticker?: string;
+  font?: string;
   dock_side?: "left" | "right" | null;
   undocked_bounds?: [number, number, number, number] | null;
 };
@@ -17,7 +18,6 @@ export type Settings = {
   animations: boolean;
   launch_at_login: boolean;
   new_note_shortcut: string;
-  check_updates: boolean;
   sounds: boolean;
 };
 
@@ -48,18 +48,6 @@ export const claimTabSlot = (
   id: string,
   slot: { edge: number; y: number; height: number; gap: number; top: number; bottom: number },
 ) => invoke<number>("claim_tab_slot", { id, ...slot });
-export type UpdateStatus = {
-  supported: boolean;
-  current: string;
-  available: string | null;
-  notes: string | null;
-};
-export const updateStatus = () => invoke<UpdateStatus>("update_status");
-export const checkForUpdate = () => invoke<UpdateStatus>("check_for_update");
-export const installUpdate = () => invoke<void>("install_update");
 export const noteFlushed = () => invoke<void>("note_flushed");
 export const deleteNote = (id: string) => invoke<void>("delete_note", { id });
 export const isLeftMouseDown = () => invoke<boolean>("is_left_mouse_down");
-
-/** Opens the Stiq Pro section of the website in the browser. */
-export const openProPage = () => invoke<void>("open_pro_page");

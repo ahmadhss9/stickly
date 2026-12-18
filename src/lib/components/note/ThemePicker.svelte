@@ -6,7 +6,6 @@
   import { portal } from "$lib/utils/portal";
   import { tooltip } from "$lib/utils/tooltip";
   import IconButton from "$lib/components/ui/IconButton.svelte";
-  import ProLink from "./ProLink.svelte";
   import CozySticker from "$lib/components/ui/CozySticker.svelte";
 
   let {
@@ -120,7 +119,6 @@
           <span class="w-[3.25rem] truncate text-center text-[10px] leading-tight text-neutral-700">{THEMES[name].label}</span>
         </button>
       {/each}
-      <div class="col-span-full border-t border-black/8 pt-1"><ProLink text="15 more in Stiq Pro" /></div>
     </div>
   {/if}
 </div>

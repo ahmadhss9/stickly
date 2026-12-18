@@ -54,8 +54,8 @@ mod imp {
     }
 
     pub fn acquire_or_activate() -> Option<SingleInstanceGuard> {
-        let mutex_name = wide_z("Local\\com.stiq.notes.instance");
-        let event_name = wide_z("Local\\com.stiq.notes.activate");
+        let mutex_name = wide_z("Local\\com.stickly.notes.instance");
+        let event_name = wide_z("Local\\com.stickly.notes.activate");
 
         let mutex = unsafe { CreateMutexW(std::ptr::null(), 0, mutex_name.as_ptr()) };
         if mutex.is_null() {
@@ -95,7 +95,7 @@ mod imp {
                 }
                 let handle = app.clone();
                 let _ = app.run_on_main_thread(move || {
-                    crate::windows::show_all_notes(&handle);
+                    let _ = crate::windows::show_library(&handle);
                 });
             }
             drop(guard);

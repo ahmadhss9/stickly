@@ -9,14 +9,14 @@ use crate::{
     state::AppState,
     storage::{read_settings, write_settings},
     windows::{
-        create_note, flush_notes, open_settings_window, restore_transient_windows, show_all_notes,
+        create_note, flush_notes, open_settings_window, restore_transient_windows, show_library,
     },
 };
 
 pub fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
     let autostart_enabled = app.autolaunch().is_enabled().unwrap_or(false);
     let new_i = MenuItem::with_id(app, "new", "New note", true, None::<&str>)?;
-    let show_i = MenuItem::with_id(app, "show", "Show all notes", true, None::<&str>)?;
+    let show_i = MenuItem::with_id(app, "show", "Open note library", true, None::<&str>)?;
     let autostart_i = CheckMenuItem::with_id(
         app,
         "autostart",
@@ -29,16 +29,15 @@ pub fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
         *guard = Some(autostart_i.clone());
     }
     let settings_i = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
-    let quit_i = MenuItem::with_id(app, "quit", "Quit Stiq", true, None::<&str>)?;
+    let quit_i = MenuItem::with_id(app, "quit", "Quit Stickly", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&new_i, &show_i, &autostart_i, &settings_i, &quit_i])?;
 
-    crate::update::remember_tray_menu(app.handle(), &menu);
     let mut tray = TrayIconBuilder::new();
     if let Some(icon) = app.default_window_icon() {
         tray = tray.icon(icon.clone());
     }
     tray
-        .tooltip("Stiq")
+        .tooltip("Stickly")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
@@ -51,7 +50,7 @@ pub fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
             "show" => {
                 let app = app.clone();
                 tauri::async_runtime::spawn(async move {
-                    show_all_notes(&app);
+                    let _ = show_library(&app);
                 });
             }
             "autostart" => {
@@ -75,7 +74,7 @@ pub fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
                     }
                 }
             }
-            "settings" | "update" => {
+            "settings" => {
                 let app = app.clone();
                 tauri::async_runtime::spawn(async move {
                     let _ = open_settings_window(&app);
@@ -100,7 +99,7 @@ pub fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
             {
                 let app = tray.app_handle().clone();
                 tauri::async_runtime::spawn(async move {
-                    show_all_notes(&app);
+                    let _ = show_library(&app);
                 });
             }
         })

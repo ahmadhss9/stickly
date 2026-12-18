@@ -13,7 +13,18 @@
     | "rotate-ccw"
     | "check"
     | "alert"
-    | "loader";
+    | "loader"
+    | "note"
+    | "pin"
+    | "archive"
+    | "tag"
+    | "settings"
+    | "search"
+    | "grid"
+    | "list"
+    | "sort"
+    | "ellipsis"
+    | "popout";
 </script>
 
 <script lang="ts">
@@ -78,6 +89,29 @@
     <circle cx="12" cy="12" r="9" />
     <path d="M12 7.5v5.5" />
     <path d="M12 16.5h.01" />
+  {:else if name === "note"}
+    <path d="M13 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8l-8 8Z" />
+    <path d="M13 21v-6a2 2 0 0 1 2-2h6M7 8h10M7 12h3" />
+  {:else if name === "pin"}
+    <path d="m15 3 6 6-3 1-3 4v3l-2 2-8-8 2-2h3l4-3 1-3ZM9 15l-5 5" />
+  {:else if name === "archive"}
+    <rect x="3" y="4" width="18" height="5" rx="1.5" /><path d="M5 9v10h14V9m-9 4h4" />
+  {:else if name === "tag"}
+    <path d="M3 4h8l10 10-7 7L3 10V4Zm4 4h.01" />
+  {:else if name === "settings"}
+    <path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.5" fill="white" /><circle cx="15" cy="17" r="2.5" fill="white" />
+  {:else if name === "search"}
+    <circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 4.5 4.5" />
+  {:else if name === "grid"}
+    <rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" />
+  {:else if name === "list"}
+    <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />
+  {:else if name === "sort"}
+    <path d="M3 6h15M3 12h10M3 18h6m8-3 3 3 3-3" />
+  {:else if name === "ellipsis"}
+    <path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3" />
+  {:else if name === "popout"}
+    <path d="M14 4h6v6m0-6-9 9m-1-8H5v14h14v-5" />
   {:else if name === "loader"}
     <path d="M21 12a9 9 0 1 1-6.2-8.56" />
   {/if}

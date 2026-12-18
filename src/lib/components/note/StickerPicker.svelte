@@ -4,7 +4,6 @@
   import { portal } from "$lib/utils/portal";
   import { tooltip } from "$lib/utils/tooltip";
   import IconButton from "$lib/components/ui/IconButton.svelte";
-  import ProLink from "./ProLink.svelte";
   import CozySticker from "$lib/components/ui/CozySticker.svelte";
   import { isFestive } from "$lib/components/ui/FestiveSticker.svelte";
   import { bySeason } from "$lib/theme/registry";
@@ -130,7 +129,6 @@
         <span class="h-3.5 w-1.5 rounded-full border border-black/25 bg-black/15"></span>
         <span class="text-[10px] leading-none text-neutral-700">{STICKERS.none.label}</span>
       </button>
-      <div class="border-t border-black/8 pt-1"><ProLink text="32 more in Stiq Pro" /></div>
     </div>
   {/if}
 </div>

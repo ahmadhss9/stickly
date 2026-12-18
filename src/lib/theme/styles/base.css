@@ -241,7 +241,7 @@ body {
   overflow: hidden;
   background: var(--body);
   color: var(--ink);
-  font-family: "Segoe UI", var(--font-emoji), sans-serif;
+  font-family: var(--personal-font, "Segoe UI", var(--font-emoji), sans-serif);
   box-shadow:
     0 6px 16px rgba(0, 0, 0, 0.14),
     0 1px 3px rgba(0, 0, 0, 0.08);

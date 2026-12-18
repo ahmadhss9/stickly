@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { FONTS, resolveFont, type NoteFont } from "$lib/theme/fonts";
   import { onMount, tick } from "svelte";
   import { listen } from "@tauri-apps/api/event";
   import {
@@ -43,6 +44,7 @@
   let theme = $state<ThemeName>(DEFAULT_THEME);
   let sticker = $state<StickerName>(DEFAULT_STICKER);
   let fontSize = $state(15);
+  let font = $state<NoteFont>("system");
   let animations = $state(true);
   let alwaysOnTopSetting = $state(false);
   let loaded = $state(false);
@@ -99,7 +101,7 @@
   const tabLabel = $derived.by(() => {
     const line = text.split(/\r?\n/).find((l) => l.trim())?.trim() ?? "";
     const chars = Array.from(line.replace(/^(?:[-*]\s*)?\[[ xX]?\]\s*/, ""));
-    if (chars.length === 0) return "Stiq note";
+    if (chars.length === 0) return "Stickly Note";
     return chars.length > 40 ? `${chars.slice(0, 39).join("").trimEnd()}…` : chars.join("");
   });
 
@@ -826,6 +828,7 @@
         theme = resolveTheme(note.theme);
         sticker = resolveSticker(note.sticker);
         fontSize = s.font_size;
+        font = resolveFont(note.font);
         animations = s.animations;
         alwaysOnTopSetting = s.always_on_top;
         setSound(s.sounds);
@@ -901,6 +904,7 @@
                   color,
                   theme,
                   sticker,
+                  font,
                   dock_side: null,
                   undocked_bounds: null,
                 })
@@ -982,9 +986,15 @@
       color,
       theme,
       sticker,
+      font,
       dock_side: dockSide,
       undocked_bounds: undockedBounds,
     });
+  }
+
+  function pickFont(value: NoteFont) {
+    font = value;
+    void save();
   }
 
   function pickColor(name: ColorName) {
@@ -1215,6 +1225,7 @@
           color,
           theme,
           sticker,
+          font,
           dock_side: null,
           undocked_bounds: null,
         })
@@ -1370,9 +1381,12 @@
       data-ref={ref}
       data-animations={animations}
       data-rolled-up={rolledUp}
+      style:--personal-font={FONTS[font].family || undefined}
       style:--font-size={`${fontSize}px`}
     >
       <TitleBar
+        {font}
+        onpickFont={pickFont}
         bind:barEl
         {color}
         {theme}

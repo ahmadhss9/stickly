@@ -10,6 +10,7 @@ use crate::shortcut::DEFAULT_SHORTCUT;
 
 #[derive(Default)]
 pub struct AppState {
+    pub note_writes: Mutex<()>,
     pub active_shortcut: Mutex<Option<Shortcut>>,
     pub autostart_item: Mutex<Option<CheckMenuItem<tauri::Wry>>>,
     pub focus_on_reveal: Mutex<HashSet<String>>,
@@ -56,6 +57,15 @@ pub struct TabTip {
     pub text: String,
 }
 
+#[derive(Serialize, Deserialize, Clone, Copy, Default, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum NoteStatus {
+    #[default]
+    Active,
+    Archived,
+    Trashed,
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(default)]
 pub struct Note {
@@ -63,6 +73,10 @@ pub struct Note {
     pub color: String,
     pub theme: String,
     pub sticker: String,
+    pub font: String,
+    pub pinned: bool,
+    pub collection: String,
+    pub status: NoteStatus,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dock_side: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -76,6 +90,10 @@ impl Default for Note {
             color: "yellow".into(),
             theme: "classic".into(),
             sticker: "stiq".into(),
+            font: "system".into(),
+            pinned: false,
+            collection: String::new(),
+            status: NoteStatus::Active,
             dock_side: None,
             undocked_bounds: None,
         }
@@ -92,7 +110,6 @@ pub struct Settings {
     pub animations: bool,
     pub launch_at_login: bool,
     pub new_note_shortcut: String,
-    pub check_updates: bool,
     pub sounds: bool,
 }
 
@@ -106,7 +123,6 @@ impl Default for Settings {
             animations: true,
             launch_at_login: false,
             new_note_shortcut: DEFAULT_SHORTCUT.into(),
-            check_updates: true,
             sounds: true,
         }
     }
@@ -114,7 +130,7 @@ impl Default for Settings {
 
 #[cfg(test)]
 mod tests {
-    use super::{free_slot, Note, TabSlot};
+    use super::{free_slot, Note, NoteStatus, TabSlot};
 
     fn slot(y: i32) -> TabSlot {
         TabSlot { edge: 0, y, height: 60 }
@@ -151,6 +167,7 @@ mod tests {
             sticker: "cat".into(),
             dock_side: None,
             undocked_bounds: None,
+            ..Note::default()
         };
         let json = serde_json::to_string(&original).expect("serialize note with emojis");
         let restored: Note = serde_json::from_str(&json).expect("deserialize note with emojis");
@@ -165,6 +182,10 @@ mod tests {
         let legacy: Note = serde_json::from_str(r#"{"text":"hi","color":"butter","theme":"classic"}"#)
             .expect("legacy json deserializes");
         assert_eq!(legacy.sticker, "stiq");
+        assert!(legacy.status == NoteStatus::Active);
+        assert!(!legacy.pinned);
+        assert!(legacy.collection.is_empty());
+        assert_eq!(legacy.font, "system");
         assert_eq!(legacy.dock_side, None);
         assert_eq!(legacy.undocked_bounds, None);
 
@@ -175,6 +196,7 @@ mod tests {
             sticker: "stiq".into(),
             dock_side: Some("left".into()),
             undocked_bounds: Some((100, 140, 300, 300)),
+            ..Note::default()
         };
         let json = serde_json::to_string(&docked).expect("serialize docked note");
         let restored: Note = serde_json::from_str(&json).expect("deserialize docked note");
