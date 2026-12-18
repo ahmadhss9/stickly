@@ -60,7 +60,7 @@
 
   function onBarMouseDown(e: MouseEvent) {
     if (e.button !== 0) return;
-    if ((e.target as HTMLElement).closest("button, select")) return;
+    if ((e.target as HTMLElement).closest("button, select, label")) return;
     if (e.detail === 2) {
       e.preventDefault();
       onrollup();
@@ -89,12 +89,15 @@
     <ThemePicker value={theme} {color} {animations} onpick={onpickTheme} />
     <EmojiPicker {animations} onpick={onpickEmoji} />
     <StickerPicker value={sticker} {animations} onpick={onpickSticker} />
-    <select class="font-picker" aria-label="Note font" title="Note font" value={font}
-      onchange={(event) => onpickFont(resolveFont(event.currentTarget.value))}>
-      {#each Object.entries(FONTS) as [key, face]}
-        <option value={key}>{face.label}</option>
-      {/each}
-    </select>
+    <label class="font-picker" title={"Note font: " + FONTS[font].label}>
+      <span aria-hidden="true">Aa</span>
+      <select aria-label="Note font" value={font}
+        onchange={(event) => onpickFont(resolveFont(event.currentTarget.value))}>
+        {#each Object.entries(FONTS) as [key, face]}
+          <option value={key}>{face.label}</option>
+        {/each}
+      </select>
+    </label>
     {#if onchecklist}
       <IconButton
         icon="checklist"
@@ -123,7 +126,17 @@
 </div>
 
 <style>
-  .font-picker { max-width: 48px; height: 24px; border-radius: 5px; padding-inline: 2px; font-size: 11px; cursor: pointer; }
+  .font-picker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 24px;
+    border-radius: 5px;
+    font: 650 12px/1 "Segoe UI", sans-serif;
+  }
+  .font-picker:focus-within { outline: 1px solid currentColor; outline-offset: -2px; }
+  .font-picker select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
   .font-picker:hover { background: rgb(255 255 255 / .17); }
   .font-picker option { background: #fff9f4; color: #332a38; }
 </style>
