@@ -1,0 +1,53 @@
+name: Something isn't working
+description: Tell me what went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public, so please don't paste private notes or your Pro license key.
+        Need help with a Pro purchase? Email support@stiqnotes.com.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: What did you expect to see instead? Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make it happen?
+      placeholder: |
+        1. Drag a note to the left edge
+        2. Click its sticker
+        3. ...
+  - type: input
+    id: version
+    attributes:
+      label: Stiq version
+      description: "Windows Settings > Apps > Installed apps > stiq"
+      placeholder: 0.2.1
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Free or Pro?
+      options:
+        - Free
+        - Pro
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: "Windows Settings > System > About"
+      placeholder: Windows 11 25H2
+  - type: input
+    id: screens
+    attributes:
+      label: Screens
+      description: Only if it's about where notes appear or how big they are
+      placeholder: 2 screens, 100% and 150% scale

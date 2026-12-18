@@ -1,0 +1,15 @@
+name: Suggest an idea
+description: Something you wish Stiq could do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Stiq to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: When would you use it?
+      description: A real example helps me understand it.
