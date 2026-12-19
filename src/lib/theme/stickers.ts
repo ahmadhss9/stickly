@@ -1,3 +1,5 @@
+import { EXTRA_STICKERS } from "./extra-stickers";
+
 export const STICKERS = {
   stiq: { label: "Stiq Mascot", short: "Stiq" },
   cat: { label: "Mochi Cat", short: "Cat" },
@@ -9,6 +11,7 @@ export const STICKERS = {
   snowman: { label: "Frosty Snowman", short: "Snowman" },
   gift: { label: "Happy Gift", short: "Gift" },
   gingerbread: { label: "Ginger Cookie", short: "Ginger" },
+  ...EXTRA_STICKERS,
   none: { label: "Paper Tab", short: "Tab" },
 } as const;
 

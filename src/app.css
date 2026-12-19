@@ -13,6 +13,7 @@
 @import "./lib/theme/styles/lights.css";
 @import "./lib/theme/styles/wrap.css";
 @import "./lib/theme/styles/stickers.css";
+@import "./lib/theme/styles/paper-pack.css";
 
 html,
 body {

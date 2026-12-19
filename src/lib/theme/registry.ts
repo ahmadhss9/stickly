@@ -19,6 +19,14 @@ export const THEMES = {
   pin: { label: "Corkboard Pin", transparent: true },
   torn: { label: "Torn Paper", transparent: true },
   stickers: { label: "Stickers", transparent: true },
+  dotmatrix: { label: "Dot Journal", transparent: false },
+  linen: { label: "Linen", transparent: false },
+  gingham: { label: "Gingham", transparent: false },
+  postcard: { label: "Postcard", transparent: false },
+  kraft: { label: "Kraft Paper", transparent: false },
+  terrazzo: { label: "Terrazzo", transparent: false },
+  aurora: { label: "Aurora", transparent: false },
+  folio: { label: "Folio", transparent: false },
 } as const satisfies Record<string, ThemeSpec>;
 
 export type ThemeName = keyof typeof THEMES;

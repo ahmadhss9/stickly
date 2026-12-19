@@ -1,0 +1,69 @@
+
+/* These surfaces keep each palette's ink color so their patterns also work with dark notes. */
+.note[data-theme="dotmatrix"] {
+  background-color: var(--body);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink), transparent 78%) .75px, transparent .85px);
+  background-size: 14px 14px;
+}
+.note[data-theme="dotmatrix"] > .bar {
+  background: color-mix(in srgb, var(--bar), var(--body) 32%);
+  border-bottom: 1px dotted color-mix(in srgb, var(--ink), transparent 63%);
+}
+.note[data-theme="linen"] {
+  background:
+    repeating-linear-gradient(92deg, transparent 0 2px, color-mix(in srgb, var(--ink), transparent 96%) 2px 3px),
+    repeating-linear-gradient(179deg, transparent 0 3px, color-mix(in srgb, var(--ink), transparent 95%) 3px 4px),
+    linear-gradient(135deg, var(--body), color-mix(in srgb, var(--body), var(--bar) 32%));
+}
+.note[data-theme="linen"] > .bar {
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink), transparent 58%);
+}
+.note[data-theme="gingham"] {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 12px, color-mix(in srgb, var(--ink), transparent 94%) 12px 24px),
+    repeating-linear-gradient(90deg, transparent 0 12px, color-mix(in srgb, var(--ink), transparent 94%) 12px 24px),
+    var(--body);
+}
+.note[data-theme="gingham"] > .bar {
+  background: repeating-linear-gradient(90deg, transparent 0 12px, color-mix(in srgb, var(--ink), transparent 91%) 12px 24px), var(--bar);
+}
+.note[data-theme="postcard"] {
+  background: var(--body);
+  border: 1px solid color-mix(in srgb, var(--ink), transparent 78%);
+}
+.note[data-theme="postcard"] > .bar {
+  background: var(--body);
+  border-bottom: 3px solid transparent;
+  border-image: repeating-linear-gradient(122deg, color-mix(in srgb, #d46c7e, var(--ink) 20%) 0 9px, var(--body) 9px 16px, color-mix(in srgb, #6896bc, var(--ink) 20%) 16px 25px, var(--body) 25px 32px) 1;
+}
+.note[data-theme="kraft"] {
+  background:
+    radial-gradient(circle at 23% 33%, color-mix(in srgb, var(--ink), transparent 87%) .6px, transparent 1px) 0 0 / 11px 13px,
+    radial-gradient(circle at 66% 55%, color-mix(in srgb, var(--ink), transparent 91%) .85px, transparent 1.3px) 4px 7px / 17px 19px,
+    color-mix(in srgb, var(--body), #bf8f55 10%);
+}
+.note[data-theme="kraft"] > .bar { background: color-mix(in srgb, var(--bar), #bf8f55 16%); }
+.note[data-theme="terrazzo"] {
+  background:
+    radial-gradient(ellipse at 25% 33%, color-mix(in srgb, #ea8d94, transparent 72%) 0 2.5px, transparent 3px) 0 0 / 43px 37px,
+    radial-gradient(ellipse at 65% 44%, color-mix(in srgb, #7da498, transparent 60%) 0 2px, transparent 2.5px) 5px 6px / 31px 45px,
+    radial-gradient(ellipse at 45% 77%, color-mix(in srgb, #cf9f63, transparent 62%) 0 1.7px, transparent 2.2px) 8px 9px / 29px 31px,
+    var(--body);
+}
+.note[data-theme="terrazzo"] > .bar { border-bottom: 1px solid color-mix(in srgb, var(--ink), transparent 83%); }
+.note[data-theme="aurora"] {
+  background:
+    radial-gradient(ellipse at 5% 92%, color-mix(in srgb, #7ecfba, transparent 76%), transparent 68%),
+    radial-gradient(ellipse at 100% 14%, color-mix(in srgb, #a18cde, transparent 72%), transparent 78%),
+    var(--body);
+}
+.note[data-theme="aurora"] > .bar {
+  background: linear-gradient(105deg, color-mix(in srgb, var(--bar), #8dbacb 22%), color-mix(in srgb, var(--bar), #b194dc 24%));
+}
+.note[data-theme="folio"] {
+  background-color: var(--body);
+  background-image: linear-gradient(90deg, transparent 20px, color-mix(in srgb, var(--ink), transparent 79%) 20px 21px, transparent 21px),
+    repeating-linear-gradient(0deg, transparent 0 20px, color-mix(in srgb, var(--ink), transparent 89%) 20px 21px);
+}
+.note[data-theme="folio"] > .bar { border-bottom: 1px solid color-mix(in srgb, var(--ink), transparent 74%); }
+.note[data-theme="folio"] > .body { padding-inline-start: 26px; }

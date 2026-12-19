@@ -997,26 +997,25 @@
     void save();
   }
 
-  function pickColor(name: ColorName) {
-    const apply = () => (color = resolveColor(name));
+  function updateAppearance(change: () => void) {
+    const apply = () => {
+      change();
+      void save();
+    };
     if (animations) morph(apply);
     else apply();
-    save();
+  }
+
+  function pickColor(name: ColorName) {
+    updateAppearance(() => (color = resolveColor(name)));
   }
 
   function pickSticker(name: StickerName) {
-    const apply = () => (sticker = resolveSticker(name));
-    if (animations) morph(apply);
-    else apply();
-    save();
+    updateAppearance(() => (sticker = resolveSticker(name)));
   }
 
   function pickTheme(name: ThemeName) {
-    const next = resolveTheme(name);
-    const apply = () => (theme = next);
-    if (animations) morph(apply);
-    else apply();
-    save();
+    updateAppearance(() => (theme = resolveTheme(name)));
   }
 
   async function newNote() {

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import ExtraSticker from "./ExtraSticker.svelte";
+  import { isExtraSticker } from "$lib/theme/extra-stickers";
   import type { CozyStickerName } from "$lib/theme/stickers";
   import MemeSticker, { isMeme } from "./MemeSticker.svelte";
   import FestiveSticker, { isFestive } from "./FestiveSticker.svelte";
@@ -78,6 +80,8 @@
     <MemeSticker {name} outline={outlineColor} {outlineWidth} {outlineTransform} />
   {:else if isFestive(name)}
     <FestiveSticker {name} outline={outlineColor} {outlineWidth} {outlineTransform} />
+  {:else if isExtraSticker(name)}
+    <ExtraSticker {name} outline={outlineColor} {outlineWidth} {outlineTransform} />
   {:else}
     <!-- Vinyl die-cut border -->
     <g transform={outlineTransform} fill={outlineColor} stroke={outlineColor} stroke-width={outlineWidth} stroke-linejoin="round" stroke-linecap="round">
