@@ -27,6 +27,10 @@
   );
 
   let open = $state(false);
+  let query = $state("");
+  const matches = $derived(COZY_NAMES.filter((name) =>
+    STICKERS[name].label.toLowerCase().includes(query.trim().toLowerCase()),
+  ));
   let root: HTMLDivElement | undefined = $state();
   let menu: HTMLDivElement | undefined = $state();
   let popStyle = $state("");
@@ -51,6 +55,7 @@
       const maxHeight = Math.max(108, Math.round(window.innerHeight - anchor.bottom - 12));
       popStyle = `top:${top}px;left:${left}px;max-height:${maxHeight}px;transform-origin:top left`;
     }
+    query = "";
     open = true;
   }
 
@@ -81,7 +86,7 @@
     label="Choose sticker"
     title="Cozy sticker ({STICKERS[value].label})"
     compact
-    ariaHaspopup="true"
+    ariaHaspopup="dialog"
     ariaExpanded={open}
     onclick={toggle}
   />
@@ -93,10 +98,14 @@
       class="picker-scroll absolute z-30 flex w-max flex-col gap-1.5 overflow-x-hidden overflow-y-auto rounded-lg border border-black/10 bg-white/95 p-2 shadow-lg"
       style={popStyle}
       transition:scale={{ duration, start: 0.92, easing: cubicOut }}
-      role="menu"
+      role="dialog"
+      aria-label="Sticker picker"
     >
+      <div class="sticky -top-2 z-10 bg-white/95 py-1">
+        <input type="search" bind:value={query} aria-label="Search stickers" placeholder="Search stickers…" class="w-full rounded-md border border-black/15 px-2 py-1 text-xs text-neutral-800" />
+      </div>
       <div class="grid grid-cols-3 gap-1.5">
-        {#each COZY_NAMES as name (name)}
+        {#each matches as name (name)}
           <button
             type="button"
             class="flex w-14 cursor-pointer flex-col items-center gap-1 rounded-md border-0 p-1 transition-colors duration-100 hover:bg-black/6 {value ===
@@ -104,7 +113,7 @@
               ? 'bg-black/8 ring-1 ring-black/25'
               : 'bg-transparent'}"
             onclick={() => pick(name)}
-            role="menuitem"
+            aria-pressed={value === name}
             aria-label={STICKERS[name].label}
             use:tooltip={STICKERS[name].label}
           >
@@ -113,6 +122,8 @@
               {STICKERS[name].short}
             </span>
           </button>
+        {:else}
+          <p class="col-span-3 py-1 text-center text-xs text-neutral-700">No matching stickers</p>
         {/each}
       </div>
       <button
@@ -122,7 +133,7 @@
           ? 'bg-black/8 ring-1 ring-black/25'
           : 'bg-transparent'}"
         onclick={() => pick("none")}
-        role="menuitem"
+        aria-pressed={value === "none"}
         aria-label={STICKERS.none.label}
         use:tooltip={STICKERS.none.label}
       >

@@ -27,6 +27,18 @@ export const THEMES = {
   terrazzo: { label: "Terrazzo", transparent: false },
   aurora: { label: "Aurora", transparent: false },
   folio: { label: "Folio", transparent: false },
+  "confetti": { label: "Confetti", transparent: false },
+  "seersucker": { label: "Seersucker", transparent: false },
+  "ledger": { label: "Ledger", transparent: false },
+  "notebook-ring": { label: "Ring Notebook", transparent: false },
+  "bamboo": { label: "Bamboo", transparent: false },
+  "isometric": { label: "Isometric", transparent: false },
+  "glaze": { label: "Ceramic Glaze", transparent: false },
+  "lace": { label: "Lace", transparent: false },
+  "woven": { label: "Woven Paper", transparent: false },
+  "marble": { label: "Marble", transparent: false },
+  "inset-card": { label: "Inset Card", transparent: false },
+  "ticket": { label: "Ticket Stub", transparent: false },
 } as const satisfies Record<string, ThemeSpec>;
 
 export type ThemeName = keyof typeof THEMES;

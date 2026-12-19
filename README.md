@@ -20,8 +20,8 @@
 - Press **Ctrl+N** in the library to make a note, or choose a color from the dock. The system-wide shortcut defaults to **Ctrl+Alt+N** and can be changed in Settings.
 - Search note text and collection names with **Ctrl+K**. Switch between grid and list views, sort by title or edit time, and use a note’s menu to pin, archive, or move it to Trash.
 - Use **Set collection** in the note menu to group notes. Enter a new name to create a collection, or clear the field to remove a note from it.
-- Open any note in its own movable, resizable window. Choose from 24 palettes, 21 themes, and nine Windows fonts plus the theme default.
-- Pick one of 28 cozy stickers or the plain paper tab. Use stickers as note badges with the **Stickers** theme, or drag a note to a screen edge to keep it handy as a sticker tab.
+- Open any note in its own movable, resizable window. Choose from 48 palettes, 33 themes, and nine Windows fonts plus the theme default.
+- Pick one of 100 cozy stickers or the plain paper tab. Use stickers as note badges with the **Stickers** theme, or drag a note to a screen edge to keep it handy as a sticker tab.
 - Press **Ctrl+Enter** to insert or toggle a checklist item. The compact note also includes an inline calculator.
 - Click the tray icon to reopen the library. Use the tray menu to quit Stickly. Closing the library leaves open notes available.
 

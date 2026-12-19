@@ -1,10 +1,13 @@
+import { COZY_COLLECTION } from "./cozy-collection";
 
-type StickerArt = {
+
+export type StickerArt = {
   label: string;
   short: string;
   body: string;
   fill: string;
   detail?: string;
+  motif?: "sun" | "heart" | "leaf" | "moon";
   accent?: string;
   eyes?: readonly [number, number, number];
 };
@@ -61,6 +64,7 @@ export const EXTRA_STICKERS = {
   strawberry: { label: "Berry Sweet", short: "Berry", fill: "#ed979c",
     body: "M9 27Q9 16 22 17L19 9 29 12 33 5 38 13 48 10 45 17Q56 18 56 29Q53 48 38 57Q32 60 26 57Q12 48 9 27Z",
     detail: "M22 17 20 10 29 13 33 7 38 14 47 11 44 18 37 23 32 18 26 23Z", accent: "#95b984", eyes: [22,43,33] },
+  ...COZY_COLLECTION,
   acorn: { label: "Little Acorn", short: "Acorn", fill: "#e3b084",
     body: "M9 29Q7 16 21 12Q25 7 32 8L38 4 42 9 39 13Q55 15 55 28Q53 35 49 36Q46 49 32 58Q17 49 15 36Q10 35 9 29Z",
     detail: "M10 28Q9 16 23 13Q45 8 53 23Q56 30 50 35Q32 30 14 36Q9 34 10 28Z", accent: "#a97a62", eyes: [24,40,41] },

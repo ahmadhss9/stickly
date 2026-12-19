@@ -29,3 +29,14 @@
 {/each}
 <path d={`M${faceX - 3} ${smileY} q3 3.5 6 0`} fill="none"
   stroke="#493330" stroke-width="1.55" stroke-linecap="round" />
+
+{#if art.motif === "sun"}
+  <circle cx="49" cy="22" r="3.2" fill="#ffec96" />
+  <path d="M49 16v2m0 8v2m-6-6h2m8 0h2" stroke="#94641c" stroke-linecap="round" />
+{:else if art.motif === "heart"}
+  <path d="M49 26q-7-4-4-7 2-2 4 0 2-2 4 0 3 3-4 7Z" fill="#c65374" />
+{:else if art.motif === "leaf"}
+  <path d="M45 25q0-8 9-8 0 8-9 8Zm-1 2 6-6" fill="#e2f1a7" stroke="#457b5c" stroke-width="1" />
+{:else if art.motif === "moon"}
+  <path d="M52 17q-6 1-5 5 1 4 6 3-2 4-6 2-5-2-4-6 1-5 9-4Z" fill="#fff0a7" />
+{/if}

@@ -1,0 +1,70 @@
+
+.note[data-theme="confetti"] {
+  background:
+    radial-gradient(circle, color-mix(in srgb, #e38fa0, transparent 66%) 0 1.7px, transparent 2px) 5px 7px / 33px 27px,
+    radial-gradient(circle, color-mix(in srgb, #75a9bd, transparent 62%) 0 1.2px, transparent 1.5px) 15px 13px / 29px 37px,
+    radial-gradient(circle, color-mix(in srgb, #dca04e, transparent 68%) 0 1.4px, transparent 1.7px) 10px 11px / 27px 43px,
+    var(--body);
+}
+.note[data-theme="seersucker"] {
+  background: repeating-linear-gradient(90deg, transparent 0 5px, color-mix(in srgb, var(--ink), transparent 94%) 5px 8px, transparent 8px 12px), var(--body);
+}
+.note[data-theme="ledger"] {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 55px, color-mix(in srgb, var(--ink), transparent 87%) 55px 56px),
+    repeating-linear-gradient(0deg, transparent 0 20px, color-mix(in srgb, var(--ink), transparent 89%) 20px 21px),
+    var(--body);
+}
+.note[data-theme="notebook-ring"] {
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--ink), transparent 63%) 0 2px, transparent 2.7px) 3px 10px / 13px 25px repeat-y,
+    linear-gradient(90deg, color-mix(in srgb, var(--bar), var(--body) 27%) 0 18px, transparent 18px),
+    repeating-linear-gradient(0deg, transparent 0 20px, color-mix(in srgb, var(--ink), transparent 90%) 20px 21px),
+    var(--body);
+}
+.note[data-theme="notebook-ring"] > .body { padding-inline-start: 23px; }
+.note[data-theme="bamboo"] {
+  background:
+    repeating-linear-gradient(95deg, transparent 0 9px, color-mix(in srgb, var(--ink), transparent 95%) 9px 11px, transparent 11px 15px),
+    linear-gradient(145deg, color-mix(in srgb, var(--body), #9fad66 18%), var(--body) 55%);
+}
+.note[data-theme="isometric"] {
+  background:
+    repeating-linear-gradient(30deg, transparent 0 15px, color-mix(in srgb, var(--ink), transparent 88%) 15px 16px),
+    repeating-linear-gradient(-30deg, transparent 0 15px, color-mix(in srgb, var(--ink), transparent 88%) 15px 16px),
+    repeating-linear-gradient(90deg, transparent 0 16px, color-mix(in srgb, var(--ink), transparent 90%) 16px 17px),
+    var(--body);
+}
+.note[data-theme="glaze"] {
+  background: radial-gradient(ellipse at 28% 18%, color-mix(in srgb, var(--bar), transparent 34%), transparent 58%),
+    radial-gradient(ellipse at 90% 90%, color-mix(in srgb, var(--ink), transparent 88%), transparent 72%), var(--body);
+}
+.note[data-theme="glaze"] > .bar { box-shadow: inset 0 -2px color-mix(in srgb, var(--ink), transparent 85%); }
+.note[data-theme="lace"] {
+  background: radial-gradient(circle at bottom, color-mix(in srgb, var(--bar), transparent 36%) 0 11px, transparent 12px) 0 100% / 22px 16px repeat-x,
+    radial-gradient(circle at bottom, color-mix(in srgb, var(--bar), transparent 73%) 0 15px, transparent 16px) 0 100% / 22px 20px repeat-x,
+    var(--body);
+}
+.note[data-theme="lace"] > .body { padding-bottom: 24px; }
+.note[data-theme="woven"] {
+  background: repeating-conic-gradient(color-mix(in srgb, var(--ink), transparent 93%) 0 25%, transparent 0 50%) 0 0 / 7px 7px,
+    var(--body);
+}
+.note[data-theme="marble"] {
+  background: repeating-linear-gradient(137deg, transparent 0 19px, color-mix(in srgb, var(--ink), transparent 94%) 22px 23px, transparent 27px 48px),
+    radial-gradient(ellipse at 78% 15%, color-mix(in srgb, var(--bar), transparent 34%), transparent 59%),
+    var(--body);
+}
+.note[data-theme="inset-card"] {
+  background: var(--body);
+  outline: 1px solid color-mix(in srgb, var(--ink), transparent 79%);
+  outline-offset: -6px;
+}
+.note[data-theme="inset-card"] > .body { padding-inline: 13px; }
+.note[data-theme="ticket"] {
+  background: radial-gradient(circle at left, color-mix(in srgb, var(--bar), var(--ink) 14%) 0 3px, transparent 3.5px) 0 0 / 7px 12px repeat-y,
+    radial-gradient(circle at right, color-mix(in srgb, var(--bar), var(--ink) 14%) 0 3px, transparent 3.5px) 100% 0 / 7px 12px repeat-y,
+    var(--body);
+}
+.note[data-theme="ticket"] > .bar { border-bottom: 1px dashed color-mix(in srgb, var(--ink), transparent 59%); }
+.note[data-theme="ticket"] > .body { padding-inline: 12px; }

@@ -24,7 +24,7 @@
     confirm?: boolean;
     confirmLabel?: string;
     onclick?: (e: MouseEvent) => void;
-    ariaHaspopup?: "true" | "menu";
+    ariaHaspopup?: "true" | "menu" | "dialog";
     ariaExpanded?: boolean;
   } = $props();
 </script>
