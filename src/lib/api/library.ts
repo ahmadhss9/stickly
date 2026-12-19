@@ -22,3 +22,6 @@ export const createNote = (color?: string, collection?: string) =>
 export const changeNote = (id: string, change: Change) =>
   invoke<void>("change_library_note", { id, change });
 export const settings = () => invoke<void>("show_note_settings");
+
+
+export const openAuthorProfile = () => invoke<void>("open_author_profile");

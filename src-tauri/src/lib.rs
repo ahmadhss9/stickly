@@ -28,6 +28,7 @@ pub fn run() {
 
     tauri::Builder::default()
         .manage(AppState::default())
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             None,
@@ -93,6 +94,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             library::list_notes,
+            library::open_author_profile,
             library::open_library_note,
             library::create_library_note,
             library::show_note_settings,

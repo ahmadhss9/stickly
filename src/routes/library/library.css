@@ -47,16 +47,7 @@
 }
 .brand { display: flex; align-items: center; gap: 11px; padding-left: 7px; }
 .brand strong { font-size: 23px; letter-spacing: -.85px; font-weight: 750; }
-.mark {
-  display: grid;
-  place-items: center;
-  width: 39px;
-  height: 39px;
-  border-radius: 12px;
-  color: #55432b;
-  background: linear-gradient(135deg, #fff0ae, #f1d276);
-  box-shadow: inset 0 0 0 1px #bd9d543d;
-}
+.mark { display: block; flex: none; border-radius: 12px; object-fit: cover; box-shadow: 0 1px 3px #4a364b29; }
 .new {
   display: flex;
   align-items: center;
@@ -93,7 +84,11 @@
 .sidebar nav small { font-size: 12px; color: #756882; }
 .sidebar nav button:hover, .settings:hover { background: #eee5ec; }
 .sidebar nav button.current { color: #473653; background: #ebe0ee; font-weight: 680; }
-.settings { margin-top: auto; }
+.sidebar-footer { display: grid; gap: 8px; margin-top: auto; }
+.credit { display: grid; justify-items: start; gap: 5px; padding: 8px 6px 0; border-top: 1px solid var(--line); }
+.credit span { color: var(--muted); font-size: 11px; }
+.author { display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 9px; border: 1px solid #dfd1e3; border-radius: 999px; background: #f3eaf4; color: #493856; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.author:hover { background: #e9dbed; }
 .library main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .top {
   display: flex;

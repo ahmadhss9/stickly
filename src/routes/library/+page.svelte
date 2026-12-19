@@ -207,7 +207,7 @@
 <div class="desk">
   <div class="library">
     <aside class="sidebar" aria-label="Library navigation">
-      <div class="brand"><span class="mark"><Icon name="note" size={23} /></span><strong>Stickly</strong></div>
+      <div class="brand"><img class="mark" src="/favicon.png" width="39" height="39" alt="" /><strong>Stickly</strong></div>
       <button class="new" disabled={busy} onclick={() => create()}><Icon name="plus" size={18} /> New note</button>
       <nav>
         {#each sections as section}
@@ -224,7 +224,18 @@
           {/each}
         {/if}
       </nav>
-      <button class="settings" onclick={() => run(api.settings)}><Icon name="settings" size={17} /> Settings</button>
+      <div class="sidebar-footer">
+        <button class="settings" onclick={() => run(api.settings)}><Icon name="settings" size={17} /> Settings</button>
+        <div class="credit">
+          <span>Made by:</span>
+          <button class="author" onclick={() => run(api.openAuthorProfile)} title="Ahmad Hassan on GitHub">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.82 1.23.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.58.82-2.14-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.14 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.22c0 .21.15.46.55.38A8 8 0 0 0 8 0Z" />
+            </svg>
+            Ahmad Hassan
+          </button>
+        </div>
+      </div>
     </aside>
 
     <main>

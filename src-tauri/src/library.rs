@@ -1,5 +1,6 @@
 use std::fs;
 use tauri::{AppHandle, Emitter, Manager};
+use tauri_plugin_opener::OpenerExt;
 
 use crate::{
     state::{AppState, Note, NoteStatus},
@@ -159,4 +160,11 @@ pub fn change_note(app: &AppHandle, id: &str, change: Change) -> Result<(), Stri
     drop(lock);
     notify(app);
     Ok(())
+}
+
+#[tauri::command]
+pub fn open_author_profile(app: AppHandle) -> Result<(), String> {
+    app.opener()
+        .open_url("https://github.com/ahmadhss9", None::<&str>)
+        .map_err(|error| error.to_string())
 }
